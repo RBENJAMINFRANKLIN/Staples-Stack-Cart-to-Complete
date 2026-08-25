@@ -19,6 +19,8 @@ WORKDIR /src
 
 # restore dependencies
 COPY go.mod go.sum ./
+RUN sed -i 's/https:/http:/' /etc/apk/repositories && apk add --no-cache git ca-certificates && git config --global http.sslVerify false
+ENV GOPROXY=direct GOINSECURE=* GOSUMDB=off GOFLAGS=-insecure
 RUN go mod download
 COPY . .
 

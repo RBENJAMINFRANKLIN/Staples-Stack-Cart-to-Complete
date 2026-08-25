@@ -55,3 +55,13 @@ require (
 	google.golang.org/genproto/googleapis/api v0.0.0-20250218202821-56aae31c358a // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20250218202821-56aae31c358a // indirect
 )
+
+// Redirects for modules whose vanity-import domain (cloud.google.com) hangs through
+// this network's TLS-inspecting proxy; github.com mirrors resolve fine at the same versions.
+replace (
+	cloud.google.com/go => github.com/googleapis/google-cloud-go v0.116.0
+	cloud.google.com/go/auth => github.com/googleapis/google-cloud-go/auth v0.11.0
+	cloud.google.com/go/auth/oauth2adapt => github.com/googleapis/google-cloud-go/auth/oauth2adapt v0.2.6
+	cloud.google.com/go/compute/metadata => github.com/googleapis/google-cloud-go/compute/metadata v0.6.0
+	cloud.google.com/go/profiler => github.com/googleapis/google-cloud-go/profiler v0.4.2
+)
