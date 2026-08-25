@@ -1,483 +1,544 @@
 {
     "products": [
         {
-            "id": "CHICKEN001",
-            "name": "Chicken Breast",
-            "description": "Fresh boneless, skinless chicken breast, perfect for healthy meals.",
-            "picture": "/static/img/products/chicken_breast.jpg",
+            "id": "COFFEE-MAKER-01",
+            "name": "Keurig K-Elite Single-Serve Coffee Maker",
+            "description": "Premium single-serve coffee maker with strong brew and iced coffee settings. Ideal for personal desks and small office breakrooms.",
+            "picture": "/static/img/products/mug.jpg",
             "priceUsd": {
                 "currencyCode": "USD",
-                "units": 8,
+                "units": 149,
                 "nanos": 990000000
             },
             "categories": [
-                "meat",
-                "poultry",
-                "fresh"
+                "breakroom",
+                "coffee",
+                "appliances",
+                "equipment"
             ]
         },
         {
-            "id": "BEEF001",
-            "name": "Ground Beef",
-            "description": "Fresh lean ground beef, 80/20 blend, perfect for tacos, burgers, and more.",
-            "picture": "/static/img/products/ground_beef.jpg",
+            "id": "COFFEE-MAKER-02",
+            "name": "Bunn Commercial 12-Cup Drip Coffee Brewer",
+            "description": "High-capacity commercial drip brewer designed for job sites, busy breakrooms, and contractor crews.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 229,
+                "nanos": 990000000
+            },
+            "categories": [
+                "breakroom",
+                "coffee",
+                "appliances",
+                "equipment"
+            ]
+        },
+        {
+            "id": "COFFEE-12OZ-01",
+            "name": "Starbucks Pike Place Roast Ground Coffee, 12 oz Bag",
+            "description": "Smooth and balanced medium-roast ground coffee. Perfect weekly supply for a single desk or home office.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 9,
+                "nanos": 990000000
+            },
+            "categories": [
+                "breakroom",
+                "coffee",
+                "beverages"
+            ]
+        },
+        {
+            "id": "COFFEE-BULK-2LB",
+            "name": "Staples Commercial Roast Ground Coffee, 2 lb Bulk Bag",
+            "description": "Rich commercial-blend ground coffee in bulk 2-pound bags. Sized for heavy job-site and crew consumption.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 18,
+                "nanos": 490000000
+            },
+            "categories": [
+                "breakroom",
+                "coffee",
+                "beverages",
+                "bulk"
+            ]
+        },
+        {
+            "id": "FILTERS-40CT-01",
+            "name": "Melitta #4 Cone Coffee Filters, 40/Box",
+            "description": "Standard cone coffee filters. Pack of 40 for individual desk brewers.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 3,
+                "nanos": 490000000
+            },
+            "categories": [
+                "breakroom",
+                "coffee",
+                "supplies"
+            ]
+        },
+        {
+            "id": "FILTERS-COMM-1000",
+            "name": "Commercial 12-Cup Urn Coffee Filters, 1000/Case",
+            "description": "Heavy-duty commercial coffee filters in bulk carton of 1,000 for high-volume contractor and office brewing.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 19,
+                "nanos": 990000000
+            },
+            "categories": [
+                "breakroom",
+                "coffee",
+                "supplies",
+                "bulk"
+            ]
+        },
+        {
+            "id": "MUG-CERAMIC-01",
+            "name": "Staples Classic Ceramic Reusable Mug, 14 oz",
+            "description": "Durable white ceramic coffee mug for personal desk use.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 5,
+                "nanos": 990000000
+            },
+            "categories": [
+                "breakroom",
+                "coffee",
+                "drinkware"
+            ]
+        },
+        {
+            "id": "CUPS-INSUL-300",
+            "name": "Dixie PerfecTouch 12 oz Insulated Paper Hot Cups, 300/Case",
+            "description": "Insulated non-slip hot cups to keep beverages warm without needing sleeves. Case of 300.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 34,
+                "nanos": 990000000
+            },
+            "categories": [
+                "breakroom",
+                "coffee",
+                "cups",
+                "bulk"
+            ]
+        },
+        {
+            "id": "CREAMER-JAR-01",
+            "name": "Nestle Coffee-mate Liquid Creamer Bottle, 16 oz",
+            "description": "Original flavor liquid coffee creamer in convenient 16 oz bottle for personal desk setups.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 4,
+                "nanos": 290000000
+            },
+            "categories": [
+                "breakroom",
+                "coffee",
+                "condiments"
+            ]
+        },
+        {
+            "id": "CREAMER-PKT-100",
+            "name": "Coffee-mate Liquid Creamer Singles (Original), 100/Box",
+            "description": "Shelf-stable single-serve creamer tubs in a dispenser box of 100 for high-traffic job sites.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 11,
+                "nanos": 990000000
+            },
+            "categories": [
+                "breakroom",
+                "coffee",
+                "condiments",
+                "bulk"
+            ]
+        },
+        {
+            "id": "SUGAR-CAN-01",
+            "name": "Domino Pure Cane Sugar Canister, 20 oz",
+            "description": "Easy-pour granulated pure cane sugar canister for desk and small office use.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 3,
+                "nanos": 190000000
+            },
+            "categories": [
+                "breakroom",
+                "coffee",
+                "condiments"
+            ]
+        },
+        {
+            "id": "SUGAR-PKT-500",
+            "name": "Domino Pure Cane Sugar Packets, 500/Box",
+            "description": "Individual single-serve pure cane sugar packets. Box of 500 for contractor crews and breakrooms.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 12,
+                "nanos": 490000000
+            },
+            "categories": [
+                "breakroom",
+                "coffee",
+                "condiments",
+                "bulk"
+            ]
+        },
+        {
+            "id": "STIR-STICKS-1000",
+            "name": "Staples 7.5\" Wooden Beverage Stir Sticks, 1000/Box",
+            "description": "Eco-friendly natural birch wood beverage stirrers, 1,000 per box.",
+            "picture": "/static/img/products/mug.jpg",
             "priceUsd": {
                 "currencyCode": "USD",
                 "units": 6,
                 "nanos": 990000000
             },
             "categories": [
-                "meat",
-                "beef",
-                "fresh"
+                "breakroom",
+                "coffee",
+                "supplies",
+                "bulk"
             ]
         },
         {
-            "id": "GARLIC001",
-            "name": "Garlic",
-            "description": "Fresh garlic bulbs",
-            "picture": "/static/img/products/garlic.jpg",
+            "id": "MOP-BUCKET-01",
+            "name": "Rubbermaid WaveBrake Heavy-Duty Mop Bucket & Wringer, 35 Qt",
+            "description": "Commercial-grade 35-quart mop bucket with high-efficiency downpress wringer on non-marking casters.",
+            "picture": "/static/img/products/mug.jpg",
             "priceUsd": {
                 "currencyCode": "USD",
-                "units": 1,
-                "nanos": 490000000
+                "units": 109,
+                "nanos": 990000000
             },
             "categories": [
-                "vegetables",
-                "fresh",
-                "aromatics"
+                "cleaning",
+                "facilities",
+                "equipment"
             ]
         },
         {
-            "id": "BELLPEPPER001",
-            "name": "Bell Peppers",
-            "description": "Fresh colorful bell peppers, sweet and crunchy, perfect for stir-fries.",
-            "picture": "/static/img/products/bell_peppers.jpg",
-            "priceUsd": {
-                "currencyCode": "USD",
-                "units": 2,
-                "nanos": 490000000
-            },
-            "categories": [
-                "vegetables",
-                "fresh",
-                "peppers"
-            ]
-        },
-        {
-            "id": "OLIVEOIL001",
-            "name": "Olive Oil",
-            "description": "Extra virgin olive oil, cold-pressed for cooking and salads.",
-            "picture": "/static/img/products/olive_oil.jpg",
+            "id": "MOP-STRING-01",
+            "name": "Rubbermaid Commercial Looped-End Cotton String Mop Head",
+            "description": "Durable looped-end string mop head for industrial floor cleaning and spill management.",
+            "picture": "/static/img/products/mug.jpg",
             "priceUsd": {
                 "currencyCode": "USD",
                 "units": 12,
                 "nanos": 990000000
             },
             "categories": [
-                "oils",
-                "cooking",
-                "pantry"
+                "cleaning",
+                "facilities",
+                "supplies"
             ]
         },
         {
-            "id": "ONION001",
-            "name": "Yellow Onion",
-            "description": "Fresh yellow onions, a kitchen staple for cooking and flavoring.",
-            "picture": "/static/img/products/yellow_onion.jpg",
+            "id": "CLEANER-SPRAY-32",
+            "name": "Clorox Disinfecting All-Purpose Cleaner Spray, 32 oz",
+            "description": "Ready-to-use antibacterial disinfectant spray for desks, counters, and hard surfaces.",
+            "picture": "/static/img/products/mug.jpg",
             "priceUsd": {
                 "currencyCode": "USD",
-                "units": 1,
-                "nanos": 990000000
-            },
-            "categories": [
-                "vegetables",
-                "fresh",
-                "aromatics"
-            ]
-        },
-        {
-            "id": "TOMATO001",
-            "name": "Roma Tomatoes",
-            "description": "Fresh Roma tomatoes, perfect for sauces, salads, and cooking.",
-            "picture": "/static/img/products/roma_tomatoes.jpg",
-            "priceUsd": {
-                "currencyCode": "USD",
-                "units": 3,
+                "units": 6,
                 "nanos": 490000000
             },
             "categories": [
-                "vegetables",
-                "fresh",
-                "tomatoes"
+                "cleaning",
+                "facilities",
+                "chemicals"
             ]
         },
         {
-            "id": "LETTUCE001",
-            "name": "Lettuce",
-            "description": "Fresh crisp lettuce heads, perfect for salads and sandwiches.",
-            "picture": "/static/img/products/lettuce.jpg",
+            "id": "CLEANER-CONC-1GAL",
+            "name": "Simple Green Industrial Multi-Surface Cleaner Concentrate, 1 Gal",
+            "description": "Concentrated industrial degreaser and floor cleaner. Dilutes up to 1:10 for heavy job site cleanup.",
+            "picture": "/static/img/products/mug.jpg",
             "priceUsd": {
                 "currencyCode": "USD",
-                "units": 2,
-                "nanos": 490000000
-            },
-            "categories": [
-                "vegetables",
-                "fresh",
-                "greens"
-            ]
-        },
-        {
-            "id": "CHEESE001",
-            "name": "Cheddar Cheese",
-            "description": "Sharp cheddar cheese, aged for full flavor. Great for cooking and snacking.",
-            "picture": "/static/img/products/cheddar_cheese.jpg",
-            "priceUsd": {
-                "currencyCode": "USD",
-                "units": 4,
+                "units": 19,
                 "nanos": 990000000
             },
             "categories": [
-                "dairy",
-                "cheese",
-                "fresh"
+                "cleaning",
+                "facilities",
+                "chemicals",
+                "bulk"
             ]
         },
         {
-            "id": "TORTILLA001",
-            "name": "Flour Tortillas",
-            "description": "Soft flour tortillas, perfect for tacos, burritos, and wraps.",
-            "picture": "/static/img/products/flour_tortillas.jpg",
+            "id": "TRASH-BAGS-BOX",
+            "name": "Glad ForceFlex Heavy-Duty 30-Gallon Trash Bags, 50/Box",
+            "description": "Tear-resistant flexible trash bags for office and room waste cans. Box of 50.",
+            "picture": "/static/img/products/mug.jpg",
             "priceUsd": {
                 "currencyCode": "USD",
-                "units": 3,
+                "units": 18,
                 "nanos": 990000000
             },
             "categories": [
-                "bread",
-                "tortillas",
-                "pantry"
+                "cleaning",
+                "facilities",
+                "trash-bags"
             ]
         },
         {
-            "id": "SALT001",
-            "name": "Sea Salt",
-            "description": "Fine sea salt for seasoning and cooking.",
-            "picture": "/static/img/products/sea_salt.jpg",
+            "id": "TRASH-BAGS-COMM",
+            "name": "Staples Contractor Grade 55-Gallon Drum Liners, 100/Case",
+            "description": "Tough 3 mil thick contractor cleanup bags for job sites, construction debris, and heavy facilities.",
+            "picture": "/static/img/products/mug.jpg",
             "priceUsd": {
                 "currencyCode": "USD",
-                "units": 2,
-                "nanos": 490000000
-            },
-            "categories": [
-                "spices",
-                "seasoning",
-                "pantry"
-            ]
-        },
-        {
-            "id": "THYME001",
-            "name": "Fresh Thyme",
-            "description": "Fresh thyme herbs, aromatic and perfect for seasoning.",
-            "picture": "/static/img/products/fresh_thyme.jpg",
-            "priceUsd": {
-                "currencyCode": "USD",
-                "units": 2,
+                "units": 48,
                 "nanos": 990000000
             },
             "categories": [
-                "herbs",
-                "fresh",
-                "seasoning"
+                "cleaning",
+                "facilities",
+                "trash-bags",
+                "bulk"
             ]
         },
         {
-            "id": "CARROTS001",
-            "name": "Carrots",
-            "description": "Fresh carrots, sweet and crunchy, perfect for soups and stir-fries.",
-            "picture": "/static/img/products/carrots.jpg",
+            "id": "PAPER-TOWELS-CASE",
+            "name": "Scott Multifold Commercial Paper Towels, 4000 Sheets/Case",
+            "description": "Absorbent multifold paper towels for commercial dispensers and breakroom hand drying.",
+            "picture": "/static/img/products/mug.jpg",
             "priceUsd": {
                 "currencyCode": "USD",
-                "units": 2,
-                "nanos": 490000000
-            },
-            "categories": [
-                "vegetables",
-                "fresh",
-                "root vegetables"
-            ]
-        },
-        {
-            "id": "CELERY001",
-            "name": "Celery",
-            "description": "Fresh celery stalks, crisp and perfect for soups and snacks.",
-            "picture": "/static/img/products/celery.jpg",
-            "priceUsd": {
-                "currencyCode": "USD",
-                "units": 1,
+                "units": 38,
                 "nanos": 990000000
             },
             "categories": [
-                "vegetables",
-                "fresh",
-                "aromatics"
+                "cleaning",
+                "facilities",
+                "paper-goods",
+                "bulk"
             ]
         },
         {
-            "id": "NOODLES001",
-            "name": "Egg Noodles",
-            "description": "Wide egg noodles, perfect for soups and pasta dishes.",
-            "picture": "/static/img/products/egg_noodles.jpg",
-            "priceUsd": {
-                "currencyCode": "USD",
-                "units": 2,
-                "nanos": 990000000
-            },
-            "categories": [
-                "pasta",
-                "noodles",
-                "pantry"
-            ]
-        },
-        {
-            "id": "SOYSAUCE001",
-            "name": "Soy Sauce",
-            "description": "Traditional soy sauce for Asian cooking and marinades.",
-            "picture": "/static/img/products/soy_sauce.jpg",
-            "priceUsd": {
-                "currencyCode": "USD",
-                "units": 3,
-                "nanos": 990000000
-            },
-            "categories": [
-                "condiments",
-                "asian",
-                "pantry"
-            ]
-        },
-        {
-            "id": "TACOSHELLS001",
-            "name": "Taco Shells",
-            "description": "Crispy corn taco shells, perfect for stuffing with your favorite fillings.",
-            "picture": "/static/img/products/taco_shells.jpg",
-            "priceUsd": {
-                "currencyCode": "USD",
-                "units": 3,
-                "nanos": 490000000
-            },
-            "categories": [
-                "shells",
-                "mexican",
-                "pantry"
-            ]
-        },
-        {
-            "id": "TACOSEASONING001",
-            "name": "Taco Seasoning",
-            "description": "Spicy taco seasoning blend for perfect Mexican flavors.",
-            "picture": "/static/img/products/taco_seasoning.jpg",
-            "priceUsd": {
-                "currencyCode": "USD",
-                "units": 1,
-                "nanos": 490000000
-            },
-            "categories": [
-                "spices",
-                "seasoning",
-                "mexican"
-            ]
-        },
-        {
-            "id": "CHICKENBROTH001",
-            "name": "Chicken Broth",
-            "description": "Rich chicken broth, perfect for soups and cooking.",
-            "picture": "/static/img/products/chicken_broth.jpg",
-            "priceUsd": {
-                "currencyCode": "USD",
-                "units": 2,
-                "nanos": 990000000
-            },
-            "categories": [
-                "broth",
-                "liquid",
-                "pantry"
-            ]
-        },
-        {
-            "id": "MILK001",
-            "name": "Whole Milk",
-            "description": "Fresh whole milk, perfect for cereal, coffee, and baking.",
-            "picture": "/static/img/products/whole_milk.jpg",
-            "priceUsd": {
-                "currencyCode": "USD",
-                "units": 3,
-                "nanos": 490000000
-            },
-            "categories": [
-                "dairy",
-                "fresh",
-                "beverages"
-            ]
-        },
-        {
-            "id": "BREAD001",
-            "name": "Whole Wheat Bread",
-            "description": "Fresh sliced whole wheat bread, perfect for sandwiches and toast.",
-            "picture": "/static/img/products/whole_wheat_bread.jpg",
-            "priceUsd": {
-                "currencyCode": "USD",
-                "units": 2,
-                "nanos": 990000000
-            },
-            "categories": [
-                "bread",
-                "bakery",
-                "pantry"
-            ]
-        },
-        {
-            "id": "BANANAS001",
-            "name": "Bananas",
-            "description": "Fresh ripe bananas, naturally sweet and perfect for snacking.",
-            "picture": "/static/img/products/bananas.jpg",
-            "priceUsd": {
-                "currencyCode": "USD",
-                "units": 1,
-                "nanos": 990000000
-            },
-            "categories": [
-                "fruit",
-                "fresh",
-                "tropical"
-            ]
-        },
-        {
-            "id": "EGGS001",
-            "name": "Large Eggs",
-            "description": "Fresh large eggs, grade A, perfect for breakfast and baking.",
-            "picture": "/static/img/products/large_eggs.jpg",
-            "priceUsd": {
-                "currencyCode": "USD",
-                "units": 2,
-                "nanos": 490000000
-            },
-            "categories": [
-                "dairy",
-                "fresh",
-                "protein"
-            ]
-        },
-        {
-            "id": "RICE001",
-            "name": "Jasmine Rice",
-            "description": "Premium jasmine rice, aromatic and fluffy when cooked.",
-            "picture": "/static/img/products/jasmine_rice.jpg",
-            "priceUsd": {
-                "currencyCode": "USD",
-                "units": 4,
-                "nanos": 990000000
-            },
-            "categories": [
-                "grains",
-                "rice",
-                "pantry"
-            ]
-        },
-        {
-            "id": "SALMON001",
-            "name": "Salmon Fillets",
-            "description": "Fresh Atlantic salmon fillets, rich in omega-3 fatty acids.",
-            "picture": "/static/img/products/salmon_fillets.jpg",
+            "id": "GLOVES-NITRILE-100",
+            "name": "Staples Heavy-Duty Powder-Free Nitrile Gloves, Large, 100/Box",
+            "description": "Industrial grade protective nitrile gloves for cleaning, maintenance, and chemical handling.",
+            "picture": "/static/img/products/mug.jpg",
             "priceUsd": {
                 "currencyCode": "USD",
                 "units": 14,
                 "nanos": 990000000
             },
             "categories": [
-                "seafood",
-                "fish",
-                "fresh"
+                "cleaning",
+                "safety",
+                "supplies"
             ]
         },
         {
-            "id": "MIXEDGREENS001",
-            "name": "Mixed Greens",
-            "description": "Fresh mixed salad greens including arugula, spinach, and lettuce.",
-            "picture": "/static/img/products/mixed_greens.jpg",
+            "id": "TAPE-GUN-01",
+            "name": "Scotch Heavy Duty Packaging Tape Dispenser Gun",
+            "description": "Ergonomic pistol-grip 2-inch tape gun with adjustable tension brake for high-efficiency box sealing.",
+            "picture": "/static/img/products/mug.jpg",
             "priceUsd": {
                 "currencyCode": "USD",
-                "units": 4,
+                "units": 16,
+                "nanos": 990000000
+            },
+            "categories": [
+                "shipping",
+                "packaging",
+                "equipment"
+            ]
+        },
+        {
+            "id": "TAPE-ROLLS-6PK",
+            "name": "Scotch Tough Grip Heavy Duty Packaging Tape, 6 Rolls",
+            "description": "Strong commercial grade clear packing tape, 1.88\" x 54.6 yds per roll. Pack of 6.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 21,
+                "nanos": 990000000
+            },
+            "categories": [
+                "shipping",
+                "packaging",
+                "supplies"
+            ]
+        },
+        {
+            "id": "BOXES-MED-25PK",
+            "name": "Staples 14\" x 14\" x 14\" Corrugated Shipping Boxes, 25/Bundle",
+            "description": "Standard durable 32-ECT kraft corrugated boxes for shipping and storage. Bundle of 25.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 36,
+                "nanos": 990000000
+            },
+            "categories": [
+                "shipping",
+                "packaging",
+                "boxes",
+                "bulk"
+            ]
+        },
+        {
+            "id": "BUBBLE-WRAP-100",
+            "name": "Staples 12\" x 100' Perforated Cushioning Bubble Wrap Roll",
+            "description": "Air bubble cushioning roll perforated every 12 inches for wrapping fragile cargo and parcel protection.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 19,
                 "nanos": 490000000
             },
             "categories": [
-                "vegetables",
-                "fresh",
-                "greens"
+                "shipping",
+                "packaging",
+                "cushioning"
             ]
         },
         {
-            "id": "AVOCADO001",
-            "name": "Avocado",
-            "description": "Fresh ripe avocados, creamy and perfect for salads and guacamole.",
-            "picture": "/static/img/products/avocado.jpg",
+            "id": "SHIPPING-LABELS-500",
+            "name": "Avery Direct Thermal 4\" x 6\" Shipping Address Labels, 500/Roll",
+            "description": "Smudge-free direct thermal adhesive labels for Zebra, Rollo, and standard shipping label printers.",
+            "picture": "/static/img/products/mug.jpg",
             "priceUsd": {
                 "currencyCode": "USD",
-                "units": 3,
+                "units": 15,
                 "nanos": 990000000
             },
             "categories": [
-                "fruit",
-                "fresh",
-                "healthy"
+                "shipping",
+                "packaging",
+                "labels"
             ]
         },
         {
-            "id": "CUCUMBER001",
-            "name": "Cucumber",
-            "description": "Fresh crisp cucumbers, perfect for salads and snacking.",
-            "picture": "/static/img/products/cucumber.jpg",
+            "id": "MARKERS-SHARPIE-4PK",
+            "name": "Sharpie Industrial Extra Tough Permanent Markers, Black, 4/Pack",
+            "description": "High-heat and fade resistant permanent markers for labeling cartons, pipes, and packaging.",
+            "picture": "/static/img/products/mug.jpg",
             "priceUsd": {
                 "currencyCode": "USD",
-                "units": 2,
+                "units": 7,
                 "nanos": 490000000
             },
             "categories": [
-                "vegetables",
-                "fresh",
-                "salad"
+                "shipping",
+                "office",
+                "supplies"
             ]
         },
         {
-            "id": "LEMON001",
-            "name": "Lemon",
-            "description": "Fresh lemons, perfect for cooking, drinks, and garnishes.",
-            "picture": "/static/img/products/lemon.jpg",
+            "id": "WHITEBOARD-4X3",
+            "name": "Quartet Magnetic Dry-Erase Whiteboard, 4' x 3' Aluminum Frame",
+            "description": "Smooth magnetic dry-erase surface with mounting hardware and marker tray for conference rooms and offices.",
+            "picture": "/static/img/products/mug.jpg",
             "priceUsd": {
                 "currencyCode": "USD",
-                "units": 1,
+                "units": 89,
                 "nanos": 990000000
             },
             "categories": [
-                "fruit",
-                "fresh",
-                "citrus"
+                "office",
+                "furniture",
+                "presentation",
+                "equipment"
             ]
         },
         {
-            "id": "FRESHDILL001",
-            "name": "Fresh Dill",
-            "description": "Fresh dill herbs, aromatic and perfect for fish dishes and salads.",
-            "picture": "/static/img/products/fresh_dill.jpg",
+            "id": "MARKERS-EXPO-4PK",
+            "name": "Expo Low Odor Chisel Tip Dry Erase Markers, Assorted 4/Pack",
+            "description": "Vibrant, quick-drying dry erase markers in black, blue, red, and green chisel points.",
+            "picture": "/static/img/products/mug.jpg",
             "priceUsd": {
                 "currencyCode": "USD",
-                "units": 2,
+                "units": 6,
                 "nanos": 990000000
             },
             "categories": [
-                "herbs",
-                "fresh",
-                "seasoning"
+                "office",
+                "presentation",
+                "supplies"
+            ]
+        },
+        {
+            "id": "WHITEBOARD-KIT-01",
+            "name": "Expo Dry-Erase Board Cleaner Spray (8 oz) & Microfiber Eraser Kit",
+            "description": "Non-toxic whiteboard cleaning spray with felt eraser for ghosting-free board maintenance.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 8,
+                "nanos": 990000000
+            },
+            "categories": [
+                "office",
+                "presentation",
+                "supplies"
+            ]
+        },
+        {
+            "id": "PAPER-COPY-10REAM",
+            "name": "Staples Multiuse 20 lb Copy Paper, 8.5\" x 11\", 10 Reams/Case (5000 Sheets)",
+            "description": "High-brightness jam-free white copy paper for daily office printing and copying.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 49,
+                "nanos": 990000000
+            },
+            "categories": [
+                "office",
+                "paper-goods",
+                "bulk"
+            ]
+        },
+        {
+            "id": "POWER-STRIP-SURGE",
+            "name": "Tripp Lite Heavy-Duty 6-Outlet Surge Protector Power Strip, 6 ft Cord",
+            "description": "Reliable 1200-joule surge suppressor with 6 AC outlets and 15A circuit breaker for workstation equipment.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 22,
+                "nanos": 990000000
+            },
+            "categories": [
+                "office",
+                "electronics",
+                "equipment"
+            ]
+        },
+        {
+            "id": "MONITOR-ARM-01",
+            "name": "Staples Ergonomic Single Monitor Adjustable Desk Mount Arm",
+            "description": "Full-motion gas spring monitor desk clamp mount for screens up to 32 inches.",
+            "picture": "/static/img/products/mug.jpg",
+            "priceUsd": {
+                "currencyCode": "USD",
+                "units": 59,
+                "nanos": 990000000
+            },
+            "categories": [
+                "office",
+                "furniture",
+                "equipment"
             ]
         }
     ]

@@ -48,7 +48,7 @@ class CartAdderExecutor(AgentExecutor):
         try:
             # Get user input from context
             user_message = context.get_user_input()
-            logger.info(f"🛒 [CART_ADDER] Processing: {user_message}")
+            logger.info(f"[CART] [CART_ADDER] Processing: {user_message}")
 
             # Get or create task
             task = context.current_task
@@ -99,11 +99,11 @@ class CartAdderExecutor(AgentExecutor):
     async def process_cart_request(self, text: str) -> str:
         """Process cart-related requests and interact with CartService via gRPC"""
         try:
-            logger.info(f"🛒 [CART_ADDER] Processing text: {text}")
+            logger.info(f"[CART] [CART_ADDER] Processing text: {text}")
 
             # Parse the input text to extract product information
             product_data = self._parse_product_data(text)
-            logger.info(f"🛒 [CART_ADDER] Extracted product data: {product_data}")
+            logger.info(f"[CART] [CART_ADDER] Extracted product data: {product_data}")
 
             if not product_data.get("product_ids"):
                 return json.dumps(
@@ -137,7 +137,7 @@ class CartAdderExecutor(AgentExecutor):
                 "message": f"Successfully added {len(added_items)} items to cart for user {user_id}",
             }
 
-            logger.info(f"🛒 [CART_ADDER] Final result: {result}")
+            logger.info(f"[CART] [CART_ADDER] Final result: {result}")
             return json.dumps(result)
 
         except Exception as e:
@@ -160,13 +160,13 @@ class CartAdderExecutor(AgentExecutor):
             # Fallback: extract product IDs from text patterns
             import re
 
-            # Look for product ID patterns (e.g., CHICKEN001, GARLIC001)
-            product_pattern = r"\b[A-Z]+\d+\b"
+            # Look for product ID patterns (e.g., COFFEE-MAKER-01, FILTERS-COMM-1000, CHICKEN001)
+            product_pattern = r"\b[A-Z0-9]+(?:-[A-Z0-9]+)+\b|\b[A-Z]+\d+\b"
             product_ids = re.findall(product_pattern, text)
 
             # Look for user ID in text
             user_id = "default_user"
-            user_match = re.search(r"user[:\s]+([a-zA-Z0-9\-]+)", text, re.IGNORECASE)
+            user_match = re.search(r"user[:\s]+([a-zA-Z0-9\-_]+)", text, re.IGNORECASE)
             if user_match:
                 user_id = user_match.group(1)
 
@@ -191,7 +191,7 @@ class CartAdderExecutor(AgentExecutor):
             channel_address = f"{service_host}:{service_port}"
 
             logger.info(
-                f"🛒 [CART_ADDER] Connecting to CartService at {channel_address}"
+                f"[CART] [CART_ADDER] Connecting to CartService at {channel_address}"
             )
 
             with grpc.insecure_channel(channel_address) as channel:
@@ -206,7 +206,7 @@ class CartAdderExecutor(AgentExecutor):
                 # Add item to cart
                 response = stub.AddItem(request)
                 logger.info(
-                    f"🛒 [CART_ADDER] Successfully added {product_id} to cart for user {user_id}"
+                    f"[CART] [CART_ADDER] Successfully added {product_id} to cart for user {user_id}"
                 )
                 return True
 
@@ -240,7 +240,7 @@ class CartAdderExecutor(AgentExecutor):
                     )
 
                 logger.info(
-                    f"🛒 [CART_ADDER] Retrieved {len(cart_items)} items from cart for user {user_id}"
+                    f"[CART] [CART_ADDER] Retrieved {len(cart_items)} items from cart for user {user_id}"
                 )
                 return cart_items
 
@@ -278,7 +278,7 @@ def get_agent_card(host: str, port: int) -> AgentCard:
     service_port = os.environ.get("SERVICE_PORT", "8080")
     agent_url = f"http://{service_name}:{service_port}/"
 
-    logger.info(f"🛒 [CART_ADDER] Agent card URL: {agent_url}")
+    logger.info(f"[CART] [CART_ADDER] Agent card URL: {agent_url}")
 
     return AgentCard(
         name="Cart Adder Agent",

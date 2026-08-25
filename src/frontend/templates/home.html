@@ -24,57 +24,83 @@
 </div>
 <main role="main" class="home">
 
-  <!-- The image at the top of the home page, displayed on smaller screens. -->
-  <div class="home-mobile-hero-banner d-lg-none"></div>
-
-  <div class="container-fluid">
-    <div class="row">
-
-      <!-- The image on the left of the home page, displayed on larger screens. -->
-      <!--<div class="col-4 d-none d-lg-block home-desktop-left-image"></div>-->
-      <!-- @TODO: removed temporarily. When uncommenting, also replace below div with this -->
-      <!--<div class="col-12 col-lg-8">-->
-
-      <div class="col-12 col-lg-12 px-10-percent">
-
-        <div class="row hot-products-row px-xl-6">
-
-          <div class="col-12">
-            <h3>Hot Products</h3>
+  <div class="container py-4">
+    <!-- StapleStack Hero Callout -->
+    <div class="staplestack-home-hero p-4 mb-4 rounded shadow-sm">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <div class="badge badge-danger px-3 py-1 mb-2 font-weight-bold" style="letter-spacing: 1px;">
+            STAPLES ADVANTAGE HACKATHON
           </div>
-
-          {{ range $.products }}
-          <div class="col-md-4 hot-product-card">
-            <a href="{{ $.baseUrl }}/product/{{.Item.Id}}">
-              <img loading="lazy" src="{{ $.baseUrl }}{{.Item.Picture}}">
-              <div class="hot-product-card-img-overlay"></div>
+          <h2 class="font-weight-bold text-dark mb-2">StapleStack — Cart-to-Complete</h2>
+          <p class="lead text-secondary mb-3">
+            <em>Add one piece of equipment. Get the complete workplace package, pre-sized to who is buying.</em>
+          </p>
+          <div class="d-flex align-items-center flex-wrap">
+            <span class="mr-3 mb-2 text-muted" style="font-size: 0.9rem;">
+              <strong>Active Persona:</strong>
+              {{ if $.is_contractor }}
+              <span class="badge badge-warning p-1">🏗️ Contractor (20-Person Crew)</span>
+              {{ else }}
+              <span class="badge badge-primary p-1">👤 Individual (Desk of 1)</span>
+              {{ end }}
+            </span>
+            <a href="{{ $.baseUrl }}/recipes" class="staples-btn-primary mb-2 font-weight-bold">
+              Explore Sized Kits &rarr;
             </a>
-            <div>
-              <div class="hot-product-card-name">{{ .Item.Name }}</div>
-              <div class="hot-product-card-price">{{ renderMoney .Price }}</div>
-            </div>
-          </div>
-          {{ end }}
-
-        </div>
-
-        <!-- Footer for larger screens. -->
-        <div class="row d-none d-lg-block home-desktop-footer-row">
-          <div class="col-12 p-0">
-            {{ template "footer" . }}
           </div>
         </div>
+        <div class="col-lg-4 text-center mt-3 mt-lg-0">
+          <div class="p-3 bg-white rounded border shadow-sm text-left">
+            <div class="font-weight-bold text-dark mb-1">⚡ How to Test / Demo:</div>
+            <ol class="small text-muted pl-3 mb-0" style="line-height: 1.4;">
+              <li>Add the <strong>Keurig or Bunn Coffee Maker</strong> to cart.</li>
+              <li>Go to <strong>Cart-to-Complete Kits</strong> to see pre-sized Recipe 1 & Recipe 2.</li>
+              <li>Switch account type in DevTools cookie (<code>shop_account_type</code>).</li>
+              <li>Uncheck items you already have and 1-click bulk add!</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
 
+    <!-- Product Catalog Grid -->
+    <div class="row hot-products-row">
+      <div class="col-12 mb-3 d-flex justify-content-between align-items-center">
+        <h3 class="font-weight-bold mb-0">Workplace Equipment & Supplies Catalog</h3>
+        <span class="text-muted small">{{ len $.products }} Contracted Items</span>
       </div>
 
+      {{ range $.products }}
+      <div class="col-md-4 col-sm-6 mb-4 hot-product-card">
+        <div class="card h-100 p-3 border shadow-sm rounded">
+          <a href="{{ $.baseUrl }}/product/{{.Item.Id}}" class="text-decoration-none text-dark">
+            <div class="product-img-wrapper mb-3 text-center bg-light p-3 rounded" style="height: 180px; display: flex; align-items: center; justify-content: center;">
+              <img loading="lazy" src="{{ $.baseUrl }}{{.Item.Picture}}" alt="{{.Item.Name}}" style="max-height: 140px; max-width: 100%; object-fit: contain;">
+            </div>
+            <div class="hot-product-card-name font-weight-bold mb-1" style="font-size: 1rem; height: 48px; overflow: hidden;">
+              {{ .Item.Name }}
+            </div>
+            <div class="text-muted small mb-2">SKU #{{.Item.Id}}</div>
+            <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+              <div class="hot-product-card-price font-weight-bold text-danger" style="font-size: 1.15rem;">
+                {{ renderMoney .Price }}
+              </div>
+              <span class="btn btn-outline-danger btn-sm font-weight-bold">View Item &rarr;</span>
+            </div>
+          </a>
+        </div>
+      </div>
+      {{ end }}
+    </div>
+
+    <!-- Footer -->
+    <div class="row mt-4">
+      <div class="col-12 p-0">
+        {{ template "footer" . }}
+      </div>
     </div>
   </div>
 
 </main>
-
-<!-- Footer for smaller screens. -->
-<div class="d-lg-none">
-  {{ template "footer" . }}
-</div>
-
 {{ end }}

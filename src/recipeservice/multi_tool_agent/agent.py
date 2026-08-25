@@ -1,19 +1,25 @@
-# RecipeService Agent (MVP) for multi_tool_agent
-# Uses ADK for agent functionality and A2A SDK for communicating with A2A agents
-
-from google.adk.agents import Agent
-import asyncio
-import httpx
-from a2a.client import A2ACardResolver, ClientFactory, create_text_message_object
-from a2a.client.client import ClientConfig
-from a2a.types import (
-    TransportProtocol,
-)
 import logging
+import asyncio
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+try:
+    from google.adk.agents import Agent
+    ADK_AVAILABLE = True
+except ImportError:
+    Agent = None
+    ADK_AVAILABLE = False
+
+try:
+    import httpx
+    from a2a.client import A2ACardResolver, ClientFactory, create_text_message_object
+    from a2a.client.client import ClientConfig
+    from a2a.types import TransportProtocol
+    A2A_AVAILABLE = True
+except ImportError:
+    A2A_AVAILABLE = False
 
 
 async def call_a2a_agent(agent_url: str, message_text: str) -> dict:
@@ -33,7 +39,7 @@ async def call_a2a_agent(agent_url: str, message_text: str) -> dict:
             # Resolve agent card
             card_resolver = A2ACardResolver(httpx_client, agent_url)
             agent_card = await card_resolver.get_agent_card()
-            logger.info(f"🎯 [A2A] Agent card resolved: {agent_card.name}")
+            logger.info(f"[TARGET] [A2A] Agent card resolved: {agent_card.name}")
 
             # Create client config
             config = ClientConfig(
@@ -49,58 +55,58 @@ async def call_a2a_agent(agent_url: str, message_text: str) -> dict:
             # Create message using the proper helper function
             message = create_text_message_object(content=message_text)
 
-            logger.info(f"🎯 [A2A] Sending message to {agent_url}")
+            logger.info(f"[TARGET] [A2A] Sending message to {agent_url}")
             final_response = None
 
             # Send message directly - the client handles MessageSendParams internally
             async for response_chunk in client.send_message(message):
-                logger.info(f"🎯 [A2A] Received response chunk from {agent_url}")
+                logger.info(f"[TARGET] [A2A] Received response chunk from {agent_url}")
                 final_response = response_chunk
 
             if final_response is None:
-                logger.error(f"🎯 [A2A] No response received from {agent_url}")
+                logger.error(f"[TARGET] [A2A] No response received from {agent_url}")
                 return {"status": "error", "error": "No response received"}
 
-            logger.info(f"🎯 [A2A] Message sent successfully to {agent_url}")
+            logger.info(f"[TARGET] [A2A] Message sent successfully to {agent_url}")
 
             # Extract text from response using native A2A SDK structure
             response_text = None
-            logger.info(f"🎯 [A2A] DEBUG: final_response type: {type(final_response)}")
+            logger.info(f"[TARGET] [A2A] DEBUG: final_response type: {type(final_response)}")
 
             # Handle tuple response (Task, None) from A2A client
             actual_response = final_response
             if isinstance(final_response, tuple) and len(final_response) > 0:
                 actual_response = final_response[0]  # Get the Task object from tuple
                 logger.info(
-                    f"🎯 [A2A] DEBUG: Extracted Task from tuple, type: {type(actual_response)}"
+                    f"[TARGET] [A2A] DEBUG: Extracted Task from tuple, type: {type(actual_response)}"
                 )
             else:
                 logger.info(
-                    f"🎯 [A2A] DEBUG: Using direct response, type: {type(actual_response)}"
+                    f"[TARGET] [A2A] DEBUG: Using direct response, type: {type(actual_response)}"
                 )
 
             logger.info(
-                f"🎯 [A2A] DEBUG: has artifacts: {hasattr(actual_response, 'artifacts')}"
+                f"[TARGET] [A2A] DEBUG: has artifacts: {hasattr(actual_response, 'artifacts')}"
             )
 
             if hasattr(actual_response, "artifacts") and actual_response.artifacts:
                 # This is a Task object with artifacts
                 logger.info(
-                    f"🎯 [A2A] DEBUG: Found {len(actual_response.artifacts)} artifacts"
+                    f"[TARGET] [A2A] DEBUG: Found {len(actual_response.artifacts)} artifacts"
                 )
                 for i, artifact in enumerate(actual_response.artifacts):
                     logger.info(
-                        f"🎯 [A2A] DEBUG: Artifact {i} has {len(artifact.parts) if hasattr(artifact, 'parts') and artifact.parts else 0} parts"
+                        f"[TARGET] [A2A] DEBUG: Artifact {i} has {len(artifact.parts) if hasattr(artifact, 'parts') and artifact.parts else 0} parts"
                     )
                     if hasattr(artifact, "parts") and artifact.parts:
                         for j, part in enumerate(artifact.parts):
                             logger.info(
-                                f"🎯 [A2A] DEBUG: Part {j} root type: {type(part.root) if hasattr(part, 'root') else 'no root'}"
+                                f"[TARGET] [A2A] DEBUG: Part {j} root type: {type(part.root) if hasattr(part, 'root') else 'no root'}"
                             )
                             if hasattr(part, "root") and hasattr(part.root, "text"):
                                 response_text = part.root.text
                                 logger.info(
-                                    f"🎯 [A2A] DEBUG: Extracted text: {response_text[:100]}..."
+                                    f"[TARGET] [A2A] DEBUG: Extracted text: {response_text[:100]}..."
                                 )
                                 break
                         if response_text:
@@ -108,7 +114,7 @@ async def call_a2a_agent(agent_url: str, message_text: str) -> dict:
             elif hasattr(actual_response, "parts") and actual_response.parts:
                 # This is a direct message object with parts
                 logger.info(
-                    f"🎯 [A2A] DEBUG: Direct message with {len(actual_response.parts)} parts"
+                    f"[TARGET] [A2A] DEBUG: Direct message with {len(actual_response.parts)} parts"
                 )
                 text_parts = []
                 for part in actual_response.parts:
@@ -120,10 +126,10 @@ async def call_a2a_agent(agent_url: str, message_text: str) -> dict:
                     response_text = " ".join(text_parts)
 
             logger.info(
-                f"🎯 [A2A] DEBUG: Final response_text is None: {response_text is None}"
+                f"[TARGET] [A2A] DEBUG: Final response_text is None: {response_text is None}"
             )
             if response_text is None:
-                logger.info(f"🎯 [A2A] DEBUG: Falling back to str(final_response)")
+                logger.info(f"[TARGET] [A2A] DEBUG: Falling back to str(final_response)")
                 response_text = str(final_response)
 
             return {
@@ -148,18 +154,18 @@ def process_recipe(recipe_text: str, user_id: str = "default_user") -> dict:
         dict: status and result or error message
     """
     logger.info(
-        f"🎯 [RECIPE_ORCHESTRATOR] Starting recipe processing for user: {user_id}"
+        f"[TARGET] [RECIPE_ORCHESTRATOR] Starting recipe processing for user: {user_id}"
     )
-    logger.info(f"🎯 [RECIPE_ORCHESTRATOR] Recipe text: {recipe_text}")
+    logger.info(f"[TARGET] [RECIPE_ORCHESTRATOR] Recipe text: {recipe_text}")
 
     try:
         # Extract ingredients from recipe text
         ingredients = [i.strip() for i in recipe_text.split(",")]
-        logger.info(f"🎯 [RECIPE_ORCHESTRATOR] Extracted ingredients: {ingredients}")
+        logger.info(f"[TARGET] [RECIPE_ORCHESTRATOR] Extracted ingredients: {ingredients}")
 
         # Call ingredient_matcher agent via proper A2A protocol
         logger.info(
-            f"🎯 [RECIPE_ORCHESTRATOR] 📞 Calling ingredient_matcher via A2A..."
+            f"[TARGET] [RECIPE_ORCHESTRATOR] [CALL] Calling ingredient_matcher via A2A..."
         )
 
         ingredients_message = (
@@ -175,7 +181,7 @@ def process_recipe(recipe_text: str, user_id: str = "default_user") -> dict:
             )
 
         logger.info(
-            f"🎯 [RECIPE_ORCHESTRATOR] ✅ Ingredient matcher responded successfully"
+            f"[TARGET] [RECIPE_ORCHESTRATOR] [OK] Ingredient matcher responded successfully"
         )
 
         # Parse the actual response from IngredientMatcher agent
@@ -192,7 +198,7 @@ def process_recipe(recipe_text: str, user_id: str = "default_user") -> dict:
             response_text = match_result.get("response_text", "")
 
             logger.info(
-                f"🎯 [RECIPE_ORCHESTRATOR] Native extracted response text: {response_text}"
+                f"[TARGET] [RECIPE_ORCHESTRATOR] Native extracted response text: {response_text}"
             )
 
             if response_text:
@@ -204,13 +210,13 @@ def process_recipe(recipe_text: str, user_id: str = "default_user") -> dict:
                 unmatched_ingredients = ingredient_response.get("unmatched_ingredients", [])
 
                 logger.info(
-                    f"🎯 [RECIPE_ORCHESTRATOR] 📦 Parsed {len(matched_products)} products from IngredientMatcher: {matched_products}"
+                    f"[TARGET] [RECIPE_ORCHESTRATOR] [KIT] Parsed {len(matched_products)} products from IngredientMatcher: {matched_products}"
                 )
                 logger.info(
-                    f"🎯 [RECIPE_ORCHESTRATOR] 🥘 Matched ingredients: {matched_ingredients}"
+                    f"[TARGET] [RECIPE_ORCHESTRATOR] [SUPPLY] Matched ingredients: {matched_ingredients}"
                 )
                 logger.info(
-                    f"🎯 [RECIPE_ORCHESTRATOR] ❌ Unmatched ingredients: {unmatched_ingredients}"
+                    f"[TARGET] [RECIPE_ORCHESTRATOR] [ERROR] Unmatched ingredients: {unmatched_ingredients}"
                 )
 
                 # Create detailed matching info for response
@@ -223,13 +229,13 @@ def process_recipe(recipe_text: str, user_id: str = "default_user") -> dict:
             # If no products found, log it but continue
             if not matched_products:
                 logger.warning(
-                    f"🎯 [RECIPE_ORCHESTRATOR] ⚠️ No products found by IngredientMatcher"
+                    f"[TARGET] [RECIPE_ORCHESTRATOR] [WARN] No products found by IngredientMatcher"
                 )
         except (json.JSONDecodeError, KeyError) as parse_error:
             logger.error(
-                f"🎯 [RECIPE_ORCHESTRATOR] ❌ Failed to parse IngredientMatcher response: {parse_error}"
+                f"[TARGET] [RECIPE_ORCHESTRATOR] [ERROR] Failed to parse IngredientMatcher response: {parse_error}"
             )
-            logger.info(f"🎯 [RECIPE_ORCHESTRATOR] Raw response: {match_result}")
+            logger.info(f"[TARGET] [RECIPE_ORCHESTRATOR] Raw response: {match_result}")
             # Use empty list instead of fallback mock data
             matched_products = []
             product_details = []
@@ -240,14 +246,14 @@ def process_recipe(recipe_text: str, user_id: str = "default_user") -> dict:
         should_add_to_cart = not recipe_text.lower().startswith("check ingredient availability")
         
         # Debug logging to see what message we received
-        logger.info(f"🎯 [RECIPE_ORCHESTRATOR] 🔍 DEBUG: Received message: '{recipe_text}'")
-        logger.info(f"🎯 [RECIPE_ORCHESTRATOR] 🔍 DEBUG: Message lowercase: '{recipe_text.lower()}'")
-        logger.info(f"🎯 [RECIPE_ORCHESTRATOR] 🔍 DEBUG: Should add to cart: {should_add_to_cart}")
+        logger.info(f"[TARGET] [RECIPE_ORCHESTRATOR] [SEARCH] DEBUG: Received message: '{recipe_text}'")
+        logger.info(f"[TARGET] [RECIPE_ORCHESTRATOR] [SEARCH] DEBUG: Message lowercase: '{recipe_text.lower()}'")
+        logger.info(f"[TARGET] [RECIPE_ORCHESTRATOR] [SEARCH] DEBUG: Should add to cart: {should_add_to_cart}")
         
         if should_add_to_cart:
             # Call cart_adder agent via proper A2A protocol
             logger.info(
-                f"🎯 [RECIPE_ORCHESTRATOR] 📞 Calling cart_adder via A2A to add products..."
+                f"[TARGET] [RECIPE_ORCHESTRATOR] [CALL] Calling cart_adder via A2A to add products..."
             )
             cart_message = f"Add these products to cart for user {user_id}: {', '.join(matched_products)}"
             cart_result = asyncio.run(
@@ -259,9 +265,9 @@ def process_recipe(recipe_text: str, user_id: str = "default_user") -> dict:
                     f"Cart addition failed: {cart_result.get('error', 'Unknown error')}"
                 )
 
-            logger.info(f"🎯 [RECIPE_ORCHESTRATOR] ✅ Cart adder responded successfully")
+            logger.info(f"[TARGET] [RECIPE_ORCHESTRATOR] [OK] Cart adder responded successfully")
         else:
-            logger.info(f"🎯 [RECIPE_ORCHESTRATOR] ℹ️ Skipping cart addition - this is an availability check only")
+            logger.info(f"[TARGET] [RECIPE_ORCHESTRATOR] [INFO] Skipping cart addition - this is an availability check only")
 
         # Create detailed response message with ingredient-to-product mapping
         if matching_details:
@@ -281,20 +287,20 @@ def process_recipe(recipe_text: str, user_id: str = "default_user") -> dict:
             "unmatched_ingredients": unmatched_ingredients,
         }
         logger.info(
-            f"🎯 [RECIPE_ORCHESTRATOR] 🎉 Process completed successfully: {final_result}"
+            f"[TARGET] [RECIPE_ORCHESTRATOR] [SUCCESS] Process completed successfully: {final_result}"
         )
         return final_result
 
     except Exception as e:
         # Fallback: MVP local logic if A2A fails or for local testing
         ingredients = [i.strip() for i in recipe_text.split(",")]
-        logger.error(f"🎯 [RECIPE_ORCHESTRATOR] ❌ A2A call failed: {e}")
-        logger.info("🎯 [RECIPE_ORCHESTRATOR] 🔄 Falling back to local MVP logic...")
+        logger.error(f"[TARGET] [RECIPE_ORCHESTRATOR] [ERROR] A2A call failed: {e}")
+        logger.info("[TARGET] [RECIPE_ORCHESTRATOR] [FALLBACK] Falling back to local MVP logic...")
         logger.info(
-            "🎯 [RECIPE_ORCHESTRATOR] - Would call productcatalog service to match ingredients"
+            "[TARGET] [RECIPE_ORCHESTRATOR] - Would call productcatalog service to match ingredients"
         )
         logger.info(
-            "🎯 [RECIPE_ORCHESTRATOR] - Would call cart service to add matched products"
+            "[TARGET] [RECIPE_ORCHESTRATOR] - Would call cart service to add matched products"
         )
 
         fallback_result = {
@@ -302,7 +308,7 @@ def process_recipe(recipe_text: str, user_id: str = "default_user") -> dict:
             "message": f"Recipe processed successfully (fallback). Extracted {len(ingredients)} ingredients: {', '.join(ingredients)}",
             "ingredients": ingredients,
         }
-        logger.info(f"🎯 [RECIPE_ORCHESTRATOR] 📋 Fallback result: {fallback_result}")
+        logger.info(f"[TARGET] [RECIPE_ORCHESTRATOR] [LIST] Fallback result: {fallback_result}")
         return fallback_result
 
 
@@ -315,12 +321,12 @@ def get_cart_contents(user_id: str = "default_user") -> dict:
     Returns:
         dict: status and cart contents or error message
     """
-    logger.info(f"🎯 [RECIPE_ORCHESTRATOR] Getting cart contents for user: {user_id}")
+    logger.info(f"[TARGET] [RECIPE_ORCHESTRATOR] Getting cart contents for user: {user_id}")
 
     try:
         # Call cart_adder agent via proper A2A protocol
         logger.info(
-            f"🎯 [RECIPE_ORCHESTRATOR] 📞 Calling cart_adder via A2A for cart contents..."
+            f"[TARGET] [RECIPE_ORCHESTRATOR] [CALL] Calling cart_adder via A2A for cart contents..."
         )
         cart_message = f"Get cart contents for user: {user_id}"
         cart_result = asyncio.run(
@@ -338,17 +344,17 @@ def get_cart_contents(user_id: str = "default_user") -> dict:
             "cart_items": [],  # Would be parsed from actual response
         }
         logger.info(
-            f"🎯 [RECIPE_ORCHESTRATOR] ✅ Cart contents retrieved via A2A: {final_result}"
+            f"[TARGET] [RECIPE_ORCHESTRATOR] [OK] Cart contents retrieved via A2A: {final_result}"
         )
         return final_result
 
     except Exception as e:
         # Fallback: MVP local logic if A2A fails
         logger.error(
-            f"🎯 [RECIPE_ORCHESTRATOR] ❌ A2A call failed for get_cart_contents: {e}"
+            f"[TARGET] [RECIPE_ORCHESTRATOR] [ERROR] A2A call failed for get_cart_contents: {e}"
         )
         logger.info(
-            "🎯 [RECIPE_ORCHESTRATOR] 🔄 Falling back to local cart service call..."
+            "[TARGET] [RECIPE_ORCHESTRATOR] [FALLBACK] Falling back to local cart service call..."
         )
 
         fallback_result = {
@@ -357,21 +363,22 @@ def get_cart_contents(user_id: str = "default_user") -> dict:
             "cart_items": [],  # Placeholder for MVP
         }
         logger.info(
-            f"🎯 [RECIPE_ORCHESTRATOR] 📋 Fallback cart result: {fallback_result}"
+            f"[TARGET] [RECIPE_ORCHESTRATOR] [LIST] Fallback cart result: {fallback_result}"
         )
         return fallback_result
 
 
 # ADK Agent definition for RecipeService
-root_agent = Agent(
-    name="recipe_agent",
-    model="gemini-2.5-flash-lite",
-    description="Agent that processes recipes, extracts ingredients, and adds them to shopping cart via A2A agents",
-    instruction=(
-        "You are a helpful recipe assistant agent. You can process recipes to extract ingredients "
-        "and help users add those ingredients to their shopping cart. When a user provides a recipe, "
-        "extract the ingredients and coordinate with A2A agents (IngredientMatcher and CartAdder) "
-        "to match products and add them to the cart."
-    ),
-    tools=[process_recipe, get_cart_contents],
-)
+if ADK_AVAILABLE and Agent is not None:
+    root_agent = Agent(
+        name="recipe_agent",
+        model="gemini-2.5-flash-lite",
+        description="Agent that processes StapleStack kits, extracts supplies, and adds them to shopping cart via A2A agents",
+        instruction=(
+            "You are the Staples Advantage Cart-to-Complete Assistant. You help users configure "
+            "and add workplace supply kits to their cart."
+        ),
+        tools=[process_recipe, get_cart_contents],
+    )
+else:
+    root_agent = None

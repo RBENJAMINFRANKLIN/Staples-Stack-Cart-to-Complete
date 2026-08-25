@@ -33,6 +33,29 @@
         </section>
         {{ else }}
         <section class="container">
+            <!-- Cart-to-Complete Banner -->
+            <div class="staplestack-banner mb-4">
+                <div class="d-flex align-items-center justify-content-between flex-wrap p-3">
+                    <div class="banner-info">
+                        <div class="banner-title">
+                            <span class="sparkle">✨</span> <strong>StapleStack: Complete Your Setup</strong>
+                        </div>
+                        <div class="banner-desc">
+                            {{ if $.is_contractor }}
+                            Don't leave with just the equipment! We recognized your job and built the commercial package sized for your <strong>20-Person Contractor Crew</strong>.
+                            {{ else }}
+                            Don't leave with just the equipment! We recognized your job and built the complete package sized for your <strong>Individual Desk Setup</strong>.
+                            {{ end }}
+                        </div>
+                    </div>
+                    <div class="banner-cta mt-2 mt-md-0">
+                        <a href="{{ $.baseUrl }}/recipes" class="staples-btn-primary">
+                            Review Sized Kits &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+
             <div class="row">
 
                 <div class="col-lg-6 col-xl-5 offset-xl-1 cart-summary-section">

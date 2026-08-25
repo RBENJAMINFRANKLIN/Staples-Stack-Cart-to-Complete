@@ -31,21 +31,110 @@ body {
 /* Header */
 
 header {
-  background-color: #853B5C;
+  background-color: #CC0000;
   color: white;
 }
 
-/*
-This allows the sub-navbar (white strip containing logo)
-to be as wide as the browser window.
-*/
-header>div:nth-child(2).navbar.sub-navbar {
-  padding-left: 0;
-  padding-right: 0;
+.top-staples-bar {
+  background-color: #1A1A1A;
+  color: #E5E7EB;
+  font-size: 13px;
+  border-bottom: 1px solid #333333;
 }
 
-header>div:nth-child(2)>.container {
-  max-width: none;
+.staples-brand-logo {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 800;
+  font-size: 1.7rem;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.staples-brand-red {
+  color: #CC0000;
+  font-weight: 900;
+}
+
+.staples-brand-sub {
+  color: #111827;
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.brand-tagline {
+  font-size: 0.85rem;
+  color: #6B7280;
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1.5px solid #D1D5DB;
+  font-weight: 600;
+}
+
+.highlight-nav-link {
+  color: #CC0000 !important;
+  font-weight: 700 !important;
+  background: #FEE2E2;
+  padding: 6px 14px !important;
+  border-radius: 20px;
+  transition: all 0.2s;
+}
+
+.highlight-nav-link:hover {
+  background: #FECACA;
+}
+
+.persona-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+}
+
+.badge-individual {
+  background-color: #DBEAFE;
+  color: #1E40AF;
+  border: 1px solid #BFDBFE;
+}
+
+.badge-contractor {
+  background-color: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FDE68A;
+}
+
+.staples-btn-primary {
+  background-color: #CC0000;
+  color: white !important;
+  font-weight: 700;
+  padding: 8px 18px;
+  border-radius: 6px;
+  text-decoration: none !important;
+  display: inline-block;
+  transition: background 0.2s;
+  border: none;
+}
+
+.staples-btn-primary:hover {
+  background-color: #A30000;
+  color: white !important;
+}
+
+.staplestack-banner {
+  background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%);
+  border: 1.5px solid #FDA4AF;
+  border-radius: 10px;
+}
+
+.staplestack-home-hero {
+  background: linear-gradient(135deg, #FFF5F5 0%, #FED7D7 100%);
+  border: 1.5px solid #FEB2B2;
+}
+
+.active-account-kit {
+  border: 2.5px solid #CC0000 !important;
+  background: #FFFAFA !important;
+  box-shadow: 0 4px 14px rgba(204, 0, 0, 0.15) !important;
 }
 
 header .cart-link {

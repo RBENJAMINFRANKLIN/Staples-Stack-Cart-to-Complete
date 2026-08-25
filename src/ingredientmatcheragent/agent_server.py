@@ -50,7 +50,7 @@ class IngredientMatcherExecutor(AgentExecutor):
         try:
             # Get user input from context
             user_message = context.get_user_input()
-            logger.info(f"🔍 [INGREDIENT_MATCHER] Processing: {user_message}")
+            logger.info(f"[SEARCH] [INGREDIENT_MATCHER] Processing: {user_message}")
 
             # Get or create task
             task = context.current_task
@@ -101,11 +101,11 @@ class IngredientMatcherExecutor(AgentExecutor):
     async def match_ingredients_from_text(self, text: str) -> str:
         """Extract ingredients from text and match to product IDs using ProductCatalogService"""
         try:
-            logger.info(f"🔍 [INGREDIENT_MATCHER] Processing text: {text}")
+            logger.info(f"[SEARCH] [INGREDIENT_MATCHER] Processing text: {text}")
 
             # Parse ingredients from the input text
             ingredients = self._parse_ingredients(text)
-            logger.info(f"🔍 [INGREDIENT_MATCHER] Extracted ingredients: {ingredients}")
+            logger.info(f"[SEARCH] [INGREDIENT_MATCHER] Extracted ingredients: {ingredients}")
 
             if not ingredients:
                 return json.dumps(
@@ -135,7 +135,7 @@ class IngredientMatcherExecutor(AgentExecutor):
                 "message": f"Successfully matched {len(ingredients) - len(unmatched_ingredients)} of {len(ingredients)} ingredients to {len(matched_products)} products",
             }
 
-            logger.info(f"🔍 [INGREDIENT_MATCHER] Final result: {result}")
+            logger.info(f"[SEARCH] [INGREDIENT_MATCHER] Final result: {result}")
             return json.dumps(result)
 
         except Exception as e:
@@ -167,73 +167,108 @@ class IngredientMatcherExecutor(AgentExecutor):
             cleaned = ' '.join(cleaned.split())  # Remove extra spaces
             return cleaned.strip()
 
-        # Map of search terms to actual product names in the catalog
+        # Map of search terms to actual product names in the Staples Advantage catalog
         ingredient_mapping = {
-            # Meat & Poultry
-            "chicken breast": "Chicken Breast",
-            "chicken": "Chicken Breast",
-            "ground beef": "Ground Beef",
-            "beef": "Ground Beef",
-            "salmon fillets": "Salmon Fillets",
-            "salmon": "Salmon Fillets",
-            # Vegetables & Fresh
-            "garlic": "Garlic",
-            "ginger": "Ginger",  # Add ginger mapping
-            "bell pepper": "Bell Peppers",
-            "bell peppers": "Bell Peppers",
-            "peppers": "Bell Peppers",
-            "yellow onion": "Yellow Onion",
-            "onion": "Yellow Onion",
-            "onions": "Yellow Onion",
-            "roma tomatoes": "Roma Tomatoes",
-            "tomatoes": "Roma Tomatoes",
-            "tomato": "Roma Tomatoes",
-            "lettuce": "Lettuce",
-            "carrots": "Carrots",
-            "carrot": "Carrots",
-            "celery": "Celery",
-            "cucumber": "Cucumber",
-            "mixed greens": "Mixed Greens",
-            "avocado": "Avocado",
-            # Dairy & Eggs
-            "cheddar cheese": "Cheddar Cheese",
-            "cheese": "Cheddar Cheese",
-            "whole milk": "Whole Milk",
-            "milk": "Whole Milk",
-            "large eggs": "Large Eggs",
-            "eggs": "Large Eggs",
-            # Pantry & Grains
-            "flour tortillas": "Flour Tortillas",
-            "tortillas": "Flour Tortillas",
-            "whole wheat bread": "Whole Wheat Bread",
-            "bread": "Whole Wheat Bread",
-            "jasmine rice": "Jasmine Rice",
-            "rice": "Jasmine Rice",
-            "egg noodles": "Egg Noodles",
-            "noodles": "Egg Noodles",
-            # Oils & Condiments
-            "olive oil": "Olive Oil",
-            "sesame oil": "Sesame Oil",  # Add sesame oil mapping
-            "vegetable oil": "Vegetable Oil",  # Add vegetable oil mapping
-            "soy sauce": "Soy Sauce",
-            "chicken broth": "Chicken Broth",
-            "vegetable broth": "Vegetable Broth",  # Add vegetable broth mapping
-            "broth": "Chicken Broth",
-            # Spices & Herbs
-            "sea salt": "Sea Salt",
-            "salt": "Sea Salt",
-            "fresh thyme": "Fresh Thyme",
-            "thyme": "Fresh Thyme",
-            "fresh dill": "Fresh Dill",
-            "dill": "Fresh Dill",
-            "taco seasoning": "Taco Seasoning",
-            # Shells & Specialty
-            "taco shells": "Taco Shells",
-            # Fruits
-            "bananas": "Bananas",
-            "banana": "Bananas",
-            "lemon": "Lemon",
-            "lemons": "Lemon",
+            # Coffee & Breakroom
+            "coffee maker": "Keurig K-Elite Single-Serve Coffee Maker",
+            "keurig": "Keurig K-Elite Single-Serve Coffee Maker",
+            "commercial brewer": "Bunn Commercial 12-Cup Drip Coffee Brewer",
+            "bunn brewer": "Bunn Commercial 12-Cup Drip Coffee Brewer",
+            "starbucks pike place": "Starbucks Pike Place Roast Ground Coffee, 12 oz Bag",
+            "pike place": "Starbucks Pike Place Roast Ground Coffee, 12 oz Bag",
+            "starbucks ground coffee": "Starbucks Pike Place Roast Ground Coffee, 12 oz Bag",
+            "ground coffee": "Starbucks Pike Place Roast Ground Coffee, 12 oz Bag",
+            "coffee 12 oz": "Starbucks Pike Place Roast Ground Coffee, 12 oz Bag",
+            "bulk coffee": "Staples Commercial Roast Ground Coffee, 2 lb Bulk Bag",
+            "commercial roast": "Staples Commercial Roast Ground Coffee, 2 lb Bulk Bag",
+            "bulk ground coffee": "Staples Commercial Roast Ground Coffee, 2 lb Bulk Bag",
+            "coffee 2 lb": "Staples Commercial Roast Ground Coffee, 2 lb Bulk Bag",
+            "cone filters": "Melitta #4 Cone Coffee Filters, 40/Box",
+            "coffee filters": "Melitta #4 Cone Coffee Filters, 40/Box",
+            "#4 coffee filters": "Melitta #4 Cone Coffee Filters, 40/Box",
+            "filters": "Melitta #4 Cone Coffee Filters, 40/Box",
+            "commercial filters": "Commercial 12-Cup Urn Coffee Filters, 1000/Case",
+            "urn filters": "Commercial 12-Cup Urn Coffee Filters, 1000/Case",
+            "commercial coffee filters": "Commercial 12-Cup Urn Coffee Filters, 1000/Case",
+            "ceramic mug": "Staples Classic Ceramic Reusable Mug, 14 oz",
+            "reusable mug": "Staples Classic Ceramic Reusable Mug, 14 oz",
+            "mug": "Staples Classic Ceramic Reusable Mug, 14 oz",
+            "insulated cups": "Dixie PerfecTouch 12 oz Insulated Paper Hot Cups, 300/Case",
+            "paper cups": "Dixie PerfecTouch 12 oz Insulated Paper Hot Cups, 300/Case",
+            "hot cups": "Dixie PerfecTouch 12 oz Insulated Paper Hot Cups, 300/Case",
+            "cups": "Dixie PerfecTouch 12 oz Insulated Paper Hot Cups, 300/Case",
+            "creamer bottle": "Nestle Coffee-mate Liquid Creamer Bottle, 16 oz",
+            "liquid creamer": "Nestle Coffee-mate Liquid Creamer Bottle, 16 oz",
+            "coffee-mate creamer": "Nestle Coffee-mate Liquid Creamer Bottle, 16 oz",
+            "creamer jar": "Nestle Coffee-mate Liquid Creamer Bottle, 16 oz",
+            "creamer singles": "Coffee-mate Liquid Creamer Singles (Original), 100/Box",
+            "creamer packets": "Coffee-mate Liquid Creamer Singles (Original), 100/Box",
+            "single-serve creamer": "Coffee-mate Liquid Creamer Singles (Original), 100/Box",
+            "creamer": "Nestle Coffee-mate Liquid Creamer Bottle, 16 oz",
+            "sugar canister": "Domino Pure Cane Sugar Canister, 20 oz",
+            "cane sugar": "Domino Pure Cane Sugar Canister, 20 oz",
+            "sugar jar": "Domino Pure Cane Sugar Canister, 20 oz",
+            "sugar packets": "Domino Pure Cane Sugar Packets, 500/Box",
+            "single-serve sugar": "Domino Pure Cane Sugar Packets, 500/Box",
+            "sugar": "Domino Pure Cane Sugar Canister, 20 oz",
+            "stir sticks": "Staples 7.5\" Wooden Beverage Stir Sticks, 1000/Box",
+            "wooden stir sticks": "Staples 7.5\" Wooden Beverage Stir Sticks, 1000/Box",
+            "stirrers": "Staples 7.5\" Wooden Beverage Stir Sticks, 1000/Box",
+
+            # Cleaning & Facilities
+            "mop bucket": "Rubbermaid WaveBrake Heavy-Duty Mop Bucket & Wringer, 35 Qt",
+            "wavebrake": "Rubbermaid WaveBrake Heavy-Duty Mop Bucket & Wringer, 35 Qt",
+            "string mop": "Rubbermaid Commercial Looped-End Cotton String Mop Head",
+            "mop head": "Rubbermaid Commercial Looped-End Cotton String Mop Head",
+            "mop": "Rubbermaid Commercial Looped-End Cotton String Mop Head",
+            "disinfectant spray": "Clorox Disinfecting All-Purpose Cleaner Spray, 32 oz",
+            "clorox spray": "Clorox Disinfecting All-Purpose Cleaner Spray, 32 oz",
+            "all-purpose cleaner": "Clorox Disinfecting All-Purpose Cleaner Spray, 32 oz",
+            "cleaner spray": "Clorox Disinfecting All-Purpose Cleaner Spray, 32 oz",
+            "cleaner concentrate": "Simple Green Industrial Multi-Surface Cleaner Concentrate, 1 Gal",
+            "industrial cleaner": "Simple Green Industrial Multi-Surface Cleaner Concentrate, 1 Gal",
+            "simple green": "Simple Green Industrial Multi-Surface Cleaner Concentrate, 1 Gal",
+            "trash bags": "Glad ForceFlex Heavy-Duty 30-Gallon Trash Bags, 50/Box",
+            "glad trash bags": "Glad ForceFlex Heavy-Duty 30-Gallon Trash Bags, 50/Box",
+            "contractor bags": "Staples Contractor Grade 55-Gallon Drum Liners, 100/Case",
+            "drum liners": "Staples Contractor Grade 55-Gallon Drum Liners, 100/Case",
+            "heavy duty trash bags": "Staples Contractor Grade 55-Gallon Drum Liners, 100/Case",
+            "paper towels": "Scott Multifold Commercial Paper Towels, 4000 Sheets/Case",
+            "multifold paper towels": "Scott Multifold Commercial Paper Towels, 4000 Sheets/Case",
+            "scott paper towels": "Scott Multifold Commercial Paper Towels, 4000 Sheets/Case",
+            "nitrile gloves": "Staples Heavy-Duty Powder-Free Nitrile Gloves, Large, 100/Box",
+            "gloves": "Staples Heavy-Duty Powder-Free Nitrile Gloves, Large, 100/Box",
+
+            # Shipping & Packaging
+            "tape gun": "Scotch Heavy Duty Packaging Tape Dispenser Gun",
+            "tape dispenser": "Scotch Heavy Duty Packaging Tape Dispenser Gun",
+            "packaging tape": "Scotch Tough Grip Heavy Duty Packaging Tape, 6 Rolls",
+            "packing tape": "Scotch Tough Grip Heavy Duty Packaging Tape, 6 Rolls",
+            "scotch tape": "Scotch Tough Grip Heavy Duty Packaging Tape, 6 Rolls",
+            "shipping boxes": "Staples 14\" x 14\" x 14\" Corrugated Shipping Boxes, 25/Bundle",
+            "corrugated boxes": "Staples 14\" x 14\" x 14\" Corrugated Shipping Boxes, 25/Bundle",
+            "boxes": "Staples 14\" x 14\" x 14\" Corrugated Shipping Boxes, 25/Bundle",
+            "bubble wrap": "Staples 12\" x 100' Perforated Cushioning Bubble Wrap Roll",
+            "cushioning roll": "Staples 12\" x 100' Perforated Cushioning Bubble Wrap Roll",
+            "shipping labels": "Avery Direct Thermal 4\" x 6\" Shipping Address Labels, 500/Roll",
+            "thermal labels": "Avery Direct Thermal 4\" x 6\" Shipping Address Labels, 500/Roll",
+            "labels": "Avery Direct Thermal 4\" x 6\" Shipping Address Labels, 500/Roll",
+            "sharpie": "Sharpie Industrial Extra Tough Permanent Markers, Black, 4/Pack",
+            "permanent markers": "Sharpie Industrial Extra Tough Permanent Markers, Black, 4/Pack",
+            "markers": "Sharpie Industrial Extra Tough Permanent Markers, Black, 4/Pack",
+
+            # Office & Desk
+            "whiteboard": "Quartet Magnetic Dry-Erase Whiteboard, 4' x 3' Aluminum Frame",
+            "dry erase board": "Quartet Magnetic Dry-Erase Whiteboard, 4' x 3' Aluminum Frame",
+            "expo markers": "Expo Low Odor Chisel Tip Dry Erase Markers, Assorted 4/Pack",
+            "dry erase markers": "Expo Low Odor Chisel Tip Dry Erase Markers, Assorted 4/Pack",
+            "board cleaner": "Expo Dry-Erase Board Cleaner Spray (8 oz) & Microfiber Eraser Kit",
+            "whiteboard kit": "Expo Dry-Erase Board Cleaner Spray (8 oz) & Microfiber Eraser Kit",
+            "copy paper": "Staples Multiuse 20 lb Copy Paper, 8.5\" x 11\", 10 Reams/Case (5000 Sheets)",
+            "paper": "Staples Multiuse 20 lb Copy Paper, 8.5\" x 11\", 10 Reams/Case (5000 Sheets)",
+            "surge protector": "Tripp Lite Heavy-Duty 6-Outlet Surge Protector Power Strip, 6 ft Cord",
+            "power strip": "Tripp Lite Heavy-Duty 6-Outlet Surge Protector Power Strip, 6 ft Cord",
+            "monitor arm": "Staples Ergonomic Single Monitor Adjustable Desk Mount Arm",
         }
 
         found_ingredients = []
@@ -253,8 +288,8 @@ class IngredientMatcherExecutor(AgentExecutor):
             raw_ingredients = [item.strip() for item in ingredient_text.split(',')]
             
             for raw_ingredient in raw_ingredients:
-                # Remove quantity prefixes like "2 cups", "1 lb", etc.
-                clean_ingredient = re.sub(r'^\d+(?:\.\d+)?\s+(?:cups?|tablespoons?|tbsp|teaspoons?|tsp|pounds?|pound|lbs?|lb|ounces?|ounce|oz|pieces?|piece|cloves?|clove|slices?|slice|cans?|can|packages?|package|pkg)\s+', '', raw_ingredient, flags=re.IGNORECASE)
+                # Remove quantity prefixes like "1 bag", "3 boxes", "1 case", "2 cups", "1 lb", etc.
+                clean_ingredient = re.sub(r'^\d+(?:\.\d+)?\s+(?:bags?|bag|boxes?|box|cases?|case|packs?|pack|rolls?|roll|bottles?|bottle|canisters?|canister|jugs?|jug|bundles?|bundle|units?|unit|cups?|tablespoons?|tbsp|teaspoons?|tsp|pounds?|pound|lbs?|lb|ounces?|ounce|oz|pieces?|piece|cloves?|clove|slices?|slice|cans?|can|packages?|package|pkg)\s+', '', raw_ingredient, flags=re.IGNORECASE)
                 
                 # Clean modifiers from ingredient name
                 clean_ingredient = clean_ingredient_name(clean_ingredient)
@@ -311,7 +346,7 @@ class IngredientMatcherExecutor(AgentExecutor):
                             if clean_ingredient not in found_ingredients:
                                 found_ingredients.append(clean_ingredient)
 
-        logger.info(f"🔍 [INGREDIENT_MATCHER] Extracted ingredients: {found_ingredients}")
+        logger.info(f"[SEARCH] [INGREDIENT_MATCHER] Extracted ingredients: {found_ingredients}")
         return found_ingredients
 
     async def _search_products(self, ingredient: str) -> list:
@@ -325,7 +360,7 @@ class IngredientMatcherExecutor(AgentExecutor):
             channel_address = f"{service_host}:{service_port}"
 
             logger.info(
-                f"🔍 [INGREDIENT_MATCHER] Connecting to ProductCatalog at {channel_address}"
+                f"[SEARCH] [INGREDIENT_MATCHER] Connecting to ProductCatalog at {channel_address}"
             )
 
             with grpc.insecure_channel(channel_address) as channel:
@@ -348,7 +383,7 @@ class IngredientMatcherExecutor(AgentExecutor):
                     )
 
                 logger.info(
-                    f"🔍 [INGREDIENT_MATCHER] Found {len(products)} products for '{ingredient}'"
+                    f"[SEARCH] [INGREDIENT_MATCHER] Found {len(products)} products for '{ingredient}'"
                 )
                 return products
 
@@ -467,7 +502,7 @@ def get_agent_card(host: str, port: int) -> AgentCard:
     service_port = os.environ.get("SERVICE_PORT", "8080")
     agent_url = f"http://{service_name}:{service_port}/"
 
-    print(f"🔍 [INGREDIENT_MATCHER] Agent card URL: {agent_url}")
+    print(f"[SEARCH] [INGREDIENT_MATCHER] Agent card URL: {agent_url}")
 
     return AgentCard(
         name="Ingredient Matcher Agent",
