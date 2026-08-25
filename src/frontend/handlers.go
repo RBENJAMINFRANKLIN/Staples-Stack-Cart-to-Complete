@@ -549,10 +549,13 @@ func renderHTTPError(log logrus.FieldLogger, r *http.Request, w http.ResponseWri
 }
 
 func injectCommonTemplateData(r *http.Request, payload map[string]interface{}) map[string]interface{} {
+	acctType := currentAccountType(r)
 	data := map[string]interface{}{
 		"session_id":        sessionID(r),
 		"request_id":        r.Context().Value(ctxKeyRequestID{}),
 		"user_currency":     currentCurrency(r),
+		"account_type":      acctType,
+		"is_contractor":     acctType == "contractor",
 		"platform_css":      plat.css,
 		"platform_name":     plat.provider,
 		"is_cymbal_brand":   isCymbalBrand,
@@ -568,6 +571,23 @@ func injectCommonTemplateData(r *http.Request, payload map[string]interface{}) m
 	}
 
 	return data
+}
+
+func currentAccountType(r *http.Request) string {
+	if q := r.URL.Query().Get("account_type"); q != "" {
+		qLower := strings.ToLower(q)
+		if qLower == "contractor" || qLower == "individual" {
+			return qLower
+		}
+	}
+	c, err := r.Cookie(cookieAccountType)
+	if err == nil && c.Value != "" {
+		cLower := strings.ToLower(c.Value)
+		if cLower == "contractor" || cLower == "individual" {
+			return cLower
+		}
+	}
+	return "individual"
 }
 
 func currentCurrency(r *http.Request) string {
@@ -653,7 +673,7 @@ func (fe *frontendServer) recipesHandler(w http.ResponseWriter, r *http.Request)
 
 	// Call RecipeService to get list of recipes
 	client := pb.NewRecipeServiceClient(fe.recipeSvcConn)
-	resp, err := client.ListRecipes(r.Context(), &pb.ListRecipesRequest{})
+	resp, err := client.ListRecipes(r.Context(), &pb.ListRecipesRequest{AccountType: currentAccountType(r)})
 	if err != nil {
 		log.WithError(err).Error("failed to list recipes")
 		renderHTTPError(log, r, w, errors.Wrap(err, "could not list recipes"), http.StatusInternalServerError)
@@ -695,7 +715,7 @@ func (fe *frontendServer) recipeDetailHandler(w http.ResponseWriter, r *http.Req
 
 	// Call RecipeService to get recipe details
 	client := pb.NewRecipeServiceClient(fe.recipeSvcConn)
-	resp, err := client.GetRecipe(r.Context(), &pb.GetRecipeRequest{RecipeId: id})
+	resp, err := client.GetRecipe(r.Context(), &pb.GetRecipeRequest{RecipeId: id, AccountType: currentAccountType(r)})
 	if err != nil {
 		log.WithError(err).Error("failed to get recipe")
 		renderHTTPError(log, r, w, errors.Wrap(err, "could not get recipe"), http.StatusInternalServerError)
@@ -805,18 +825,23 @@ func (fe *frontendServer) addRecipeToCartHandler(w http.ResponseWriter, r *http.
 		"selected_ingredients": selectedIngredients,
 	}).Info("[Recipe] adding selected recipe ingredients to cart")
 
-	// Build recipe text with selected ingredients for processing
-	recipeText := fmt.Sprintf("Add selected ingredients to cart (serves %d): %s",
-		servings, selectedIngredients)
-
-	// Call RecipeService to process ONLY the selected ingredients
-	// Don't pass RecipeId to avoid the service using the full recipe
+	// Fetch the full recipe so we can compute which ingredients were
+	// unchecked (excluded) rather than encoding the selection as free text.
 	recipeClient := pb.NewRecipeServiceClient(fe.recipeSvcConn)
-	_, err := recipeClient.ProcessRecipeRequest(r.Context(), &pb.ProcessRecipeRequestMessage{
-		Message:  recipeText, // Use the message field for the ingredient list
-		Servings: servings,
-		UserId:   sessionID(r),
-		// Deliberately NOT setting RecipeId so it only processes the selected ingredients
+	recipeResp, err := recipeClient.GetRecipe(r.Context(), &pb.GetRecipeRequest{RecipeId: id, AccountType: currentAccountType(r)})
+	if err != nil {
+		log.WithError(err).Error("failed to get recipe for exclusion calculation")
+		renderHTTPError(log, r, w, errors.Wrap(err, "could not get recipe"), http.StatusInternalServerError)
+		return
+	}
+	excludedIngredients := excludedIngredientNames(recipeResp.Recipe.Ingredients, selectedIngredients)
+
+	_, err = recipeClient.ProcessRecipeRequest(r.Context(), &pb.ProcessRecipeRequestMessage{
+		RecipeId:            id,
+		Servings:            servings,
+		UserId:              sessionID(r),
+		AccountType:         currentAccountType(r),
+		ExcludedIngredients: excludedIngredients,
 	})
 	if err != nil {
 		log.WithError(err).Error("failed to add recipe to cart")
@@ -863,8 +888,8 @@ func (fe *frontendServer) suggestedRecipesHandler(w http.ResponseWriter, r *http
 	}
 
 	// Validate request
-	if len(req.CartItems) < 2 {
-		// Return empty result for insufficient ingredients
+	if len(req.CartItems) < 1 {
+		// Return empty result for empty cart
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		json.NewEncoder(w).Encode([]interface{}{})
@@ -874,17 +899,19 @@ func (fe *frontendServer) suggestedRecipesHandler(w http.ResponseWriter, r *http
 	log.WithFields(logrus.Fields{
 		"cart_items_count": len(req.CartItems),
 		"session_id":       req.SessionID,
-		"ingredients":      req.CartItems,
-	}).Info("requesting suggested recipes")
+		"account_type":     currentAccountType(r),
+		"items":            req.CartItems,
+	}).Info("requesting suggested StapleStack kits")
 
-	// Call RecipeService for suggested recipes with extended timeout for image generation
+	// Call RecipeService for suggested recipes
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
 
 	recipeClient := pb.NewRecipeServiceClient(fe.recipeSvcConn)
 	recipeResp, err := recipeClient.GetSuggestedRecipes(ctx, &pb.SuggestedRecipesRequest{
-		CartItems: req.CartItems,
-		SessionId: req.SessionID,
+		CartItems:   req.CartItems,
+		SessionId:   req.SessionID,
+		AccountType: currentAccountType(r),
 	})
 
 	if err != nil {
@@ -955,6 +982,38 @@ func convertToCachedIngredients(ingredients []*pb.Ingredient) []*CachedIngredien
 		result = append(result, cachedIngredient)
 	}
 	return result
+}
+
+// cachedIngredientsToProto converts cached ingredients back to protobuf form.
+func cachedIngredientsToProto(ingredients []*CachedIngredient) []*pb.Ingredient {
+	var result []*pb.Ingredient
+	for _, ingredient := range ingredients {
+		result = append(result, &pb.Ingredient{
+			Name:     ingredient.Name,
+			Quantity: ingredient.Quantity,
+			Unit:     ingredient.Unit,
+		})
+	}
+	return result
+}
+
+// excludedIngredientNames returns the names of ingredients in the full recipe
+// that were NOT present in the comma-separated list of selected ingredients.
+func excludedIngredientNames(fullIngredients []*pb.Ingredient, selectedCSV string) []string {
+	selected := make(map[string]bool)
+	for _, name := range strings.Split(selectedCSV, ",") {
+		name = strings.ToLower(strings.TrimSpace(name))
+		if name != "" {
+			selected[name] = true
+		}
+	}
+	var excluded []string
+	for _, ingredient := range fullIngredients {
+		if !selected[strings.ToLower(strings.TrimSpace(ingredient.Name))] {
+			excluded = append(excluded, ingredient.Name)
+		}
+	}
+	return excluded
 }
 
 // Handler for individual suggested recipe details
@@ -1233,9 +1292,7 @@ func (fe *frontendServer) addSuggestedRecipeToCartHandler(w http.ResponseWriter,
 		return
 	}
 
-	// Build recipe text with selected ingredients for processing (same format as regular recipe handler)
-	recipeText := fmt.Sprintf("Add selected ingredients to cart (serves %d): %s",
-		servings, selectedIngredients)
+	excludedIngredients := excludedIngredientNames(cachedIngredientsToProto(recipe.Ingredients), selectedIngredients)
 
 	// Call RecipeService to process the suggested recipe ingredients
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
@@ -1243,10 +1300,11 @@ func (fe *frontendServer) addSuggestedRecipeToCartHandler(w http.ResponseWriter,
 
 	client := pb.NewRecipeServiceClient(fe.recipeSvcConn)
 	_, err := client.ProcessRecipeRequest(ctx, &pb.ProcessRecipeRequestMessage{
-		Message:  recipeText, // Use the formatted message instead of raw ingredients
-		Servings: servings,
-		UserId:   sessionId,
-		// Deliberately NOT setting RecipeId to match the working handler pattern
+		RecipeId:            id,
+		Servings:            servings,
+		UserId:              sessionId,
+		AccountType:         currentAccountType(r),
+		ExcludedIngredients: excludedIngredients,
 	})
 
 	if err != nil {

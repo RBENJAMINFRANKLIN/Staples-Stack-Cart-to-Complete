@@ -64,9 +64,10 @@ const (
 	defaultCurrency = "USD"
 	cookieMaxAge    = 60 * 60 * 48
 
-	cookiePrefix    = "shop_"
-	cookieSessionID = cookiePrefix + "session-id"
-	cookieCurrency  = cookiePrefix + "currency"
+	cookiePrefix      = "shop_"
+	cookieSessionID   = cookiePrefix + "session-id"
+	cookieCurrency    = cookiePrefix + "currency"
+	cookieAccountType = cookiePrefix + "account_type"
 )
 
 var (
@@ -309,15 +310,15 @@ func main() {
 		srvPort = os.Getenv("PORT")
 	}
 	addr := os.Getenv("LISTEN_ADDR")
-	mustMapEnv(&svc.productCatalogSvcAddr, "PRODUCT_CATALOG_SERVICE_ADDR")
-	mustMapEnv(&svc.currencySvcAddr, "CURRENCY_SERVICE_ADDR")
-	mustMapEnv(&svc.cartSvcAddr, "CART_SERVICE_ADDR")
-	mustMapEnv(&svc.recommendationSvcAddr, "RECOMMENDATION_SERVICE_ADDR")
-	mustMapEnv(&svc.checkoutSvcAddr, "CHECKOUT_SERVICE_ADDR")
-	mustMapEnv(&svc.shippingSvcAddr, "SHIPPING_SERVICE_ADDR")
-	mustMapEnv(&svc.adSvcAddr, "AD_SERVICE_ADDR")
-	mustMapEnv(&svc.recipeSvcAddr, "RECIPE_SERVICE_ADDR")
-	mustMapEnv(&svc.shoppingAssistantSvcAddr, "SHOPPING_ASSISTANT_SERVICE_ADDR")
+	mapEnvWithDefault(&svc.productCatalogSvcAddr, "PRODUCT_CATALOG_SERVICE_ADDR", "localhost:3550")
+	mapEnvWithDefault(&svc.currencySvcAddr, "CURRENCY_SERVICE_ADDR", "localhost:7000")
+	mapEnvWithDefault(&svc.cartSvcAddr, "CART_SERVICE_ADDR", "localhost:7070")
+	mapEnvWithDefault(&svc.recommendationSvcAddr, "RECOMMENDATION_SERVICE_ADDR", "localhost:9000")
+	mapEnvWithDefault(&svc.checkoutSvcAddr, "CHECKOUT_SERVICE_ADDR", "localhost:5050")
+	mapEnvWithDefault(&svc.shippingSvcAddr, "SHIPPING_SERVICE_ADDR", "localhost:50051")
+	mapEnvWithDefault(&svc.adSvcAddr, "AD_SERVICE_ADDR", "localhost:9555")
+	mapEnvWithDefault(&svc.recipeSvcAddr, "RECIPE_SERVICE_ADDR", "localhost:50055")
+	mapEnvWithDefault(&svc.shoppingAssistantSvcAddr, "SHOPPING_ASSISTANT_SERVICE_ADDR", "localhost:8088")
 
 	mustConnGRPC(ctx, &svc.currencySvcConn, svc.currencySvcAddr)
 	mustConnGRPC(ctx, &svc.productCatalogSvcConn, svc.productCatalogSvcAddr)
@@ -401,6 +402,16 @@ func initProfiling(log logrus.FieldLogger, service, version string) {
 		time.Sleep(d)
 	}
 	log.Warn("warning: could not initialize Stackdriver profiler after retrying, giving up")
+}
+
+func mapEnvWithDefault(target *string, envKey string, defaultVal string) {
+	v := os.Getenv(envKey)
+	if v == "" {
+		logrus.Warnf("environment variable %q not set, falling back to default %q", envKey, defaultVal)
+		*target = defaultVal
+		return
+	}
+	*target = v
 }
 
 func mustMapEnv(target *string, envKey string) {

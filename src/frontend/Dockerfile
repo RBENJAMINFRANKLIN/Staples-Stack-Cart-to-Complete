@@ -19,9 +19,9 @@ ARG TARGETARCH
 WORKDIR /src
 
 # restore dependencies
-COPY go.mod go.sum ./
-COPY internal/stubmtl ./internal/stubmtl
-RUN sed -i 's/https:/http:/' /etc/apk/repositories && apk add --no-cache python3 ca-certificates
+COPY src/frontend/go.mod src/frontend/go.sum ./
+COPY src/frontend/internal/stubmtl ./internal/stubmtl
+RUN sed -i 's/https:/http:/' /etc/apk/repositories && apk add --no-cache python3 ca-certificates protobuf
 # Local relay: fetches Go modules via the fast proxy.golang.org zip protocol instead of
 # slow full-repo git clones, and skips TLS verification only on this one loopback-originated
 # hop -- works around a corporate TLS-inspecting proxy that hangs on certain external hosts.
@@ -66,8 +66,19 @@ if __name__ == "__main__":
     ThreadingServer(("127.0.0.1", 8080), Handler).serve_forever()
 EOF
 ENV GOPROXY=http://127.0.0.1:8080 GOSUMDB=off GOFLAGS=-mod=mod
-RUN python3 /relay.py & sleep 1 && go mod download
-COPY . .
+RUN python3 /relay.py & sleep 1 && \
+    go mod download && \
+    go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.6 && \
+    go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.5.1
+COPY src/frontend/. .
+COPY protos ./protos_src
+
+# Regenerate proto stubs so they include the latest message fields
+# (the .pb.go files checked into genproto/ can drift from protos/*.proto).
+ENV PATH="/root/go/bin:${PATH}"
+RUN protoc --proto_path=./protos_src --go_out=./genproto --go_opt=paths=source_relative \
+    --go-grpc_out=./genproto --go-grpc_opt=paths=source_relative \
+    ./protos_src/demo.proto ./protos_src/recipe.proto
 
 # Skaffold passes in debug-oriented compiler flags
 ARG SKAFFOLD_GO_GCFLAGS
@@ -76,8 +87,8 @@ RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} CGO_ENABLED=0 go build -gcflags="${SKA
 FROM scratch
 WORKDIR /src
 COPY --from=builder /go/bin/frontend /src/server
-COPY ./templates ./templates
-COPY ./static ./static
+COPY src/frontend/templates ./templates
+COPY src/frontend/static ./static
 
 # Definition of this variable is used by 'skaffold debug' to identify a golang binary.
 # Default behavior - a failure prints a stack trace for the current goroutine.

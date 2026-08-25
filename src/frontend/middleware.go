@@ -18,6 +18,7 @@ import (
 	"context"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -116,6 +117,23 @@ func ensureSessionID(next http.Handler) http.HandlerFunc {
 			sessionID = c.Value
 			log.Debugf("Using existing session: %s for path: %s", sessionID, r.URL.Path)
 		}
+
+		// Handle account type query param or initialize cookie
+		if q := r.URL.Query().Get("account_type"); q != "" {
+			qLower := "individual"
+			if strings.EqualFold(q, "contractor") {
+				qLower = "contractor"
+			}
+			http.SetCookie(w, &http.Cookie{
+				Name:     cookieAccountType,
+				Value:    qLower,
+				MaxAge:   cookieMaxAge,
+				Path:     "/",
+				HttpOnly: false, // accessible via DevTools / inspect
+				SameSite: http.SameSiteLaxMode,
+			})
+		}
+
 		ctx := context.WithValue(r.Context(), ctxKeySessionID{}, sessionID)
 		r = r.WithContext(ctx)
 		next.ServeHTTP(w, r)
