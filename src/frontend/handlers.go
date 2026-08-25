@@ -549,13 +549,10 @@ func renderHTTPError(log logrus.FieldLogger, r *http.Request, w http.ResponseWri
 }
 
 func injectCommonTemplateData(r *http.Request, payload map[string]interface{}) map[string]interface{} {
-	acctType := currentAccountType(r)
 	data := map[string]interface{}{
 		"session_id":        sessionID(r),
 		"request_id":        r.Context().Value(ctxKeyRequestID{}),
 		"user_currency":     currentCurrency(r),
-		"account_type":      acctType,
-		"is_contractor":     acctType == "contractor",
 		"platform_css":      plat.css,
 		"platform_name":     plat.provider,
 		"is_cymbal_brand":   isCymbalBrand,
@@ -571,23 +568,6 @@ func injectCommonTemplateData(r *http.Request, payload map[string]interface{}) m
 	}
 
 	return data
-}
-
-func currentAccountType(r *http.Request) string {
-	if q := r.URL.Query().Get("account_type"); q != "" {
-		qLower := strings.ToLower(q)
-		if qLower == "contractor" || qLower == "individual" {
-			return qLower
-		}
-	}
-	c, err := r.Cookie(cookieAccountType)
-	if err == nil && c.Value != "" {
-		cLower := strings.ToLower(c.Value)
-		if cLower == "contractor" || cLower == "individual" {
-			return cLower
-		}
-	}
-	return "individual"
 }
 
 func currentCurrency(r *http.Request) string {
@@ -883,8 +863,8 @@ func (fe *frontendServer) suggestedRecipesHandler(w http.ResponseWriter, r *http
 	}
 
 	// Validate request
-	if len(req.CartItems) < 1 {
-		// Return empty result for empty cart
+	if len(req.CartItems) < 2 {
+		// Return empty result for insufficient ingredients
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		json.NewEncoder(w).Encode([]interface{}{})
@@ -894,11 +874,10 @@ func (fe *frontendServer) suggestedRecipesHandler(w http.ResponseWriter, r *http
 	log.WithFields(logrus.Fields{
 		"cart_items_count": len(req.CartItems),
 		"session_id":       req.SessionID,
-		"account_type":     currentAccountType(r),
-		"items":            req.CartItems,
-	}).Info("requesting suggested StapleStack kits")
+		"ingredients":      req.CartItems,
+	}).Info("requesting suggested recipes")
 
-	// Call RecipeService for suggested recipes
+	// Call RecipeService for suggested recipes with extended timeout for image generation
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
 

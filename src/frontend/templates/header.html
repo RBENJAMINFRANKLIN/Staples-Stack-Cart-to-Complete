@@ -24,7 +24,10 @@
       content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
     />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>StapleStack — Cart-to-Complete | Staples Advantage</title>
+    <title>
+      {{ if $.is_cymbal_brand }} Cymbal Shops {{ else }} Online Boutique {{ end
+      }}
+    </title>
     <link
       href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css"
       rel="stylesheet"
@@ -34,7 +37,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400;1,700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap"
       rel="stylesheet"
     />
     <link
@@ -66,16 +69,26 @@
       type="text/css"
       href="{{ $.baseUrl }}/static/styles/recipes.css"
     />
+    {{ if $.is_cymbal_brand }}
+    <link
+      rel="shortcut icon"
+      type="image/x-icon"
+      href="{{ $.baseUrl }}/static/favicon-cymbal.ico"
+    />
+    {{ else }}
     <link
       rel="shortcut icon"
       type="image/x-icon"
       href="{{ $.baseUrl }}/static/favicon.ico"
     />
+    {{ end }}
     
+    <!-- Production console.log suppression -->
     <script>
       // Suppress console.log in production environments
       (function() {
         const isProduction = () => {
+          // Check for production indicators
           const hostname = window.location.hostname;
           return hostname !== 'localhost' && 
                  hostname !== '127.0.0.1' && 
@@ -85,9 +98,11 @@
         };
         
         if (isProduction()) {
+          // Override console.log to be a no-op in production
           console.log = function() {};
           console.debug = function() {};
           console.info = function() {};
+          // Keep console.warn and console.error for important messages
         }
       })();
     </script>
@@ -95,48 +110,40 @@
 
   <body>
     <header>
-      <div class="navbar top-staples-bar">
-        <div class="container d-flex justify-content-between align-items-center">
-          <div class="h-free-shipping">
-            <strong>Staples Advantage</strong> &bull; Contracted Procurement Portal
-          </div>
-          <div class="account-session-indicator">
-            {{ if $.is_contractor }}
-            <span class="persona-badge badge-contractor" title="Active session persona: Contractor (cookie: shop_account_type=contractor)">
-              <span class="persona-icon">🏗️</span> <strong>Contractor Account</strong> (20-Person Job-Site Setup)
-            </span>
-            {{ else }}
-            <span class="persona-badge badge-individual" title="Active session persona: Individual (cookie: shop_account_type=individual)">
-              <span class="persona-icon">👤</span> <strong>Individual Account</strong> (Desk of 1 / Home Office)
-            </span>
-            {{ end }}
-          </div>
+      {{ if $.frontendMessage }}
+      <div class="navbar">
+        <div class="container d-flex justify-content-center">
+          <div class="h-free-shipping">{{ $.frontendMessage }}</div>
         </div>
       </div>
-
+      {{ end }}
       <div class="navbar sub-navbar">
-        <div class="container d-flex justify-content-between align-items-center">
+        <div class="container d-flex justify-content-between">
           <a
             href="{{ $.baseUrl }}/"
-            class="navbar-brand d-flex align-items-center text-decoration-none"
+            class="navbar-brand d-flex align-items-center"
           >
-            <div class="staples-brand-logo">
-              <span class="staples-brand-red">STAPLES</span>
-              <span class="staples-brand-sub">Stack</span>
-            </div>
-            <span class="brand-tagline d-none d-md-inline-block">Cart-to-Complete</span>
+            {{ if $.is_cymbal_brand }}
+            <img
+              src="{{ $.baseUrl }}/static/icons/Cymbal_NavLogo.svg"
+              alt=""
+              class="top-left-logo-cymbal"
+            />
+            {{ else }}
+            <img
+              src="{{ $.baseUrl }}/static/icons/Hipster_NavLogo.svg"
+              alt=""
+              class="top-left-logo"
+            />
+            {{ end }}
           </a>
-
-          <nav class="main-nav d-flex align-items-center">
-            <a href="{{ $.baseUrl }}/" class="nav-link">Catalog</a>
-            <a href="{{ $.baseUrl }}/recipes" class="nav-link highlight-nav-link">
-              <span class="sparkle-icon">✨</span> Cart-to-Complete Kits
-            </a>
+          <nav class="main-nav">
+            <a href="{{ $.baseUrl }}/" class="nav-link">Shop</a>
+            <a href="{{ $.baseUrl }}/recipes" class="nav-link">Recipes</a>
           </nav>
-
-          <div class="controls d-flex align-items-center">
+          <div class="controls">
             {{ if $.show_currency }}
-            <div class="h-controls mr-2">
+            <div class="h-controls">
               <div class="h-control">
                 <span class="icon currency-icon">
                   {{ renderCurrencyLogo $.user_currency}}</span
@@ -154,7 +161,11 @@
                     {{range $.currencies}}
                     <option
                       value="{{.}}"
-                      {{if eq . $.user_currency}}selected="selected"{{end}}
+                      {{if
+                      eq
+                      .
+                      $.user_currency}}selected="selected"
+                      {{end}}
                     >
                       {{.}}
                     </option>
@@ -168,16 +179,14 @@
                 />
               </div>
             </div>
-            {{ end }}
-
-            {{ if $.assistant_enabled }}
-            <a href="{{ $.baseUrl }}/assistant" class="cart-link mr-2">
+            {{ end }} {{ if $.assistant_enabled }}
+            <a href="{{ $.baseUrl }}/assistant" class="cart-link">
               <img
                 src="{{ $.baseUrl }}/static/icons/Hipster_WandIcon.svg"
                 style="width: 22px; height: 22px"
                 alt="Assistant icon"
                 class="logo"
-                title="Procurement Assistant"
+                title="Assistant"
               />
             </a>
             {{ end }}

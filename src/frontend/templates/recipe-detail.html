@@ -14,174 +14,219 @@
  limitations under the License. 
 -->
 
+<!-- 
+  RECIPE DETAIL PAGE
+  This template displays a single recipe with:
+  - Full recipe details (title, description, cook time, servings)
+  - Complete ingredients list with quantities
+  - Step-by-step cooking instructions
+  - Ability to select ingredients and add to cart
+-->
+
 {{ define "recipe-detail" }} {{ template "header" . }}
 <div {{ with $.platform_css }} class="{{.}}" {{ end }}>
   <span class="platform-flag"> {{$.platform_name}} </span>
 </div>
 
 <main role="main">
-  <div class="h-recipe container py-4">
-    <!-- Breadcrumb & Back -->
-    <div class="mb-3">
-      <a href="{{ $.baseUrl }}/recipes" class="btn btn-outline-secondary btn-sm">
-        &larr; Back to Cart-to-Complete Kits
-      </a>
-    </div>
+  <div class="h-recipe container">
+    <div class="row">
+      <div class="col-md-6">
+        {{- if $.suggested -}} {{- if $.recipe.ImageData -}}
+        <img
+          class="recipe-image"
+          alt="{{$.recipe.Title}}"
+          src="data:image/jpeg;base64,{{$.recipe.ImageData}}"
+          style="width: 100%; max-height: 400px; object-fit: cover"
+        />
+        {{- else -}}
+        <img
+          class="recipe-image"
+          alt="{{$.recipe.Title}}"
+          src="https://via.placeholder.com/400x300?text={{$.recipe.Title}}"
+          style="width: 100%; max-height: 400px; object-fit: cover"
+        />
+        {{- end -}} {{- else -}} {{- /* Handle pre-loaded static recipes */ -}}
+        {{- if eq $.recipe.RecipeId "salmon_salad" -}}
+        <img
+          class="recipe-image"
+          alt="{{$.recipe.Title}}"
+          src="{{ $.baseUrl }}/static/images/preloaded-recipes/salmon_salad.jpg"
+          style="width: 100%; max-height: 400px; object-fit: cover"
+          onerror="this.src='https://via.placeholder.com/400x300?text={{$.recipe.Title}}'; console.log('Failed to load preloaded image for {{$.recipe.RecipeId}}');"
+        />
+        {{- else if eq $.recipe.RecipeId "beef_tacos" -}}
+        <img
+          class="recipe-image"
+          alt="{{$.recipe.Title}}"
+          src="{{ $.baseUrl }}/static/images/preloaded-recipes/beef_tacos.jpg"
+          style="width: 100%; max-height: 400px; object-fit: cover"
+          onerror="this.src='https://via.placeholder.com/400x300?text={{$.recipe.Title}}'; console.log('Failed to load preloaded image for {{$.recipe.RecipeId}}');"
+        />
+        {{- else if eq $.recipe.RecipeId "chicken_soup" -}}
+        <img
+          class="recipe-image"
+          alt="{{$.recipe.Title}}"
+          src="{{ $.baseUrl }}/static/images/preloaded-recipes/chicken_noodle_soup.jpg"
+          style="width: 100%; max-height: 400px; object-fit: cover"
+          onerror="this.src='https://via.placeholder.com/400x300?text={{$.recipe.Title}}'; console.log('Failed to load preloaded image for {{$.recipe.RecipeId}}');"
+        />
+        {{- else -}}
+        <img
+          class="recipe-image"
+          alt="{{$.recipe.Title}}"
+          src="https://via.placeholder.com/400x300?text={{$.recipe.Title}}"
+          style="width: 100%; max-height: 400px; object-fit: cover"
+        />
+        {{- end -}} {{- end -}}
+      </div>
+      <div class="recipe-info col-md-6">
+        <div class="recipe-wrapper">
+          <h2>{{ $.recipe.Title }}</h2>
 
-    <!-- Header Card -->
-    <div class="card p-4 mb-4 border-0 shadow-sm staplestack-header-card">
-      <div class="row align-items-center">
-        <div class="col-md-8">
-          <div class="d-flex align-items-center mb-2">
-            <span class="badge {{ if eq $.recipe.RecipeId "coffee_setup_contractor" }}badge-warning{{ else }}badge-primary{{ end }} px-3 py-1 mr-2 font-weight-bold">
-              {{ if eq $.recipe.RecipeId "coffee_setup_contractor" }}🏗️ Contractor Job-Site Kit{{ else if eq $.recipe.RecipeId "coffee_setup_individual" }}👤 Individual Desk Kit{{ else }}🏢 Workplace Kit{{ end }}
-            </span>
-            <span class="badge badge-secondary px-2 py-1">⏱️ {{$.recipe.CookTime}}</span>
+          <div class="recipe-meta mb-3">
+            <span class="badge badge-secondary mr-2"
+              >⏱️ {{$.recipe.CookTime}}</span
+            >
           </div>
-          <h2 class="font-weight-bold text-dark mb-2">{{ $.recipe.Title }}</h2>
-          <p class="text-muted mb-0">{{ $.recipe.Description }}</p>
-        </div>
 
-        <div class="col-md-4 text-md-right mt-3 mt-md-0">
-          <div class="p-3 bg-light rounded text-center">
-            <div class="text-muted small text-uppercase font-weight-bold">Contracted Sizing</div>
-            <div class="h4 font-weight-bold text-danger mb-0" id="current-sizing-display">
-              {{ if eq $.recipe.RecipeId "coffee_setup_contractor" }}20-Person Crew{{ else }}1 Desk / Person{{ end }}
-            </div>
+          <p class="recipe-description">{{ $.recipe.Description }}</p>
+
+          <!-- Success message if recipe was added -->
+          {{ if $.added }}
+          <div class="alert alert-success" role="alert">
+            Recipe ingredients have been added to your cart!
+          </div>
+          {{ end }}
+
+          <div class="mt-3">
+            <a href="{{ $.baseUrl }}/recipes" class="btn btn-outline-secondary"
+              >← Back to Recipes</a
+            >
           </div>
         </div>
       </div>
-
-      <!-- Success message if added -->
-      {{ if $.added }}
-      <div class="alert alert-success mt-3 mb-0" role="alert">
-        🎉 <strong>Complete Kit Added!</strong> All selected items have been added to your shopping cart at your contracted pricing.
-      </div>
-      {{ end }}
     </div>
 
-    <!-- Kit Customization Form -->
+    <!-- Recipe Details Section -->
     <form
       method="POST"
       action="{{ if $.suggested }}{{ $.baseUrl }}/suggested-recipe/{{$.recipe.RecipeId}}/add-to-cart{{ else }}{{ $.baseUrl }}/recipe/{{$.recipe.RecipeId}}/add-to-cart{{ end }}"
       id="recipe-form"
     >
-      <input type="hidden" name="ingredient_list" id="ingredient_list" value="" />
-
-      <div class="row">
-        <!-- Left Column: Step-by-Step Setup -->
-        <div class="col-lg-5 mb-4">
-          <div class="card p-4 h-100 border shadow-sm">
-            <h4 class="font-weight-bold mb-3">Setup & Deployment Steps</h4>
-            {{ if $.recipe.Instructions }}
-            <ol class="instructions-list pl-3 mb-0">
-              {{ range $index, $instruction := $.recipe.Instructions }}
-              <li class="mb-3 text-secondary" style="line-height: 1.5;">{{ $instruction }}</li>
-              {{ end }}
-            </ol>
-            {{ else }}
-            <p class="text-muted">Setup instructions available on delivery.</p>
+      <div class="row mt-5">
+        <div class="col-md-6">
+          <h4>Instructions</h4>
+          {{ if $.recipe.Instructions }}
+          <ol class="instructions-list">
+            {{ range $index, $instruction := $.recipe.Instructions }}
+            <li class="mb-2">{{ $instruction }}</li>
             {{ end }}
-          </div>
+          </ol>
+          {{ else }}
+          <p class="text-muted">Cooking instructions will be available soon!</p>
+          {{ end }}
         </div>
 
-        <!-- Right Column: Itemized Checklist & Sizing -->
-        <div class="col-lg-7 mb-4">
-          <div class="card p-4 border shadow-sm">
-            <div class="d-flex justify-content-between align-items-center flex-wrap mb-3 border-bottom pb-3">
-              <div>
-                <h4 class="font-weight-bold mb-0">Itemized Kit Checklist</h4>
-                <small class="text-muted">Uncheck any items you already have on hand</small>
-              </div>
-
-              <!-- Sizing / Scale Control -->
-              <div class="d-flex align-items-center mt-2 mt-sm-0">
-                <label for="servings" class="mr-2 mb-0 font-weight-bold" style="font-size: 0.9rem;">Crew Sizing:</label>
-                <select
-                  name="servings"
-                  id="servings"
-                  class="form-control form-control-sm font-weight-bold"
-                  style="width: auto; min-width: 120px;"
-                  onchange="updateSupplies();"
-                >
-                  {{ if eq $.recipe.RecipeId "coffee_setup_contractor" }}
-                  <option value="10">10-Person Crew</option>
-                  <option value="20" selected>20-Person Crew (Default)</option>
-                  <option value="40">40-Person Crew (2x)</option>
-                  <option value="80">80-Person Crew (4x)</option>
-                  {{ else }}
-                  <option value="1" selected>1 Desk / Person (Default)</option>
-                  <option value="2">2 Desks (2x)</option>
-                  <option value="4">4 Desks (4x)</option>
-                  <option value="8">8 Desks (8x)</option>
-                  {{ end }}
-                </select>
-              </div>
+        <div class="col-md-6">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 id="ingredients-title" class="mb-0">Ingredients</h4>
+            <div class="d-flex align-items-center">
+              <label for="servings" class="mr-2 mb-0">Servings:</label>
+              <select
+                name="servings"
+                id="servings"
+                class="form-control form-control-sm"
+                style="width: auto; min-width: 80px"
+                onchange="updateIngredients();"
+              >
+                <option value="2">2</option>
+                <option value="4" selected>4</option>
+                <option value="6">6</option>
+                <option value="8">8</option>
+                <option value="10">10</option>
+              </select>
             </div>
-
-            <!-- Items List -->
-            <div class="supplies-checklist mb-4">
-              {{ range $index, $ingredient := $.recipe.Ingredients }}
-              <div class="supply-item-row p-3 mb-2 rounded border d-flex align-items-center justify-content-between">
-                <div class="custom-control custom-checkbox d-flex align-items-center">
+          </div>
+          <ul class="list-group" id="ingredients-list">
+            {{ range $index, $ingredient := $.recipe.Ingredients }}
+            <li
+              class="list-group-item d-flex align-items-center py-3"
+              data-name="{{$ingredient.Name}}"
+              data-ingredient="{{$ingredient.Name}}"
+              data-quantity="{{$ingredient.Quantity}}"
+              data-unit="{{$ingredient.Unit}}"
+            >
+              <div class="d-flex align-items-center w-100">
+                <div class="form-check mr-3">
                   <input
+                    class="form-check-input ingredient-checkbox"
                     type="checkbox"
-                    class="custom-control-input supply-checkbox"
-                    id="supply-{{$index}}"
+                    id="ingredient-{{$index}}"
                     name="selected_ingredients"
                     value="{{$ingredient.Name}}"
-                    data-base-qty="{{$ingredient.Quantity}}"
-                    data-unit="{{$ingredient.Unit}}"
-                    data-name="{{$ingredient.Name}}"
                     checked
-                    onchange="updateSupplies();"
                   />
-                  <label class="custom-control-label font-weight-bold text-dark ml-2 cursor-pointer" for="supply-{{$index}}">
-                    <span class="supply-name">{{$ingredient.Name}}</span>
+                  <label class="form-check-label" for="ingredient-{{$index}}">
                   </label>
                 </div>
-
-                <div class="supply-qty-badge text-right">
-                  <span class="badge badge-primary px-2 py-1 font-weight-bold supply-qty-display" id="qty-display-{{$index}}">
-                    {{$ingredient.Quantity}} {{$ingredient.Unit}}
-                  </span>
+                <div
+                  class="flex-grow-1 d-flex justify-content-between align-items-center"
+                >
+                  <div class="d-flex flex-column">
+                    <span class="ingredient-name">{{$ingredient.Name}}</span>
+                    {{ $cartStatus := index $.ingredient_cart_status
+                    $ingredient.Name }} {{ if $cartStatus }}
+                    {{ if $cartStatus.not_available }}
+                    <small class="text-muted cart-status">
+                      <i class="fas fa-ban"></i> Not available
+                    </small>
+                    {{ else }}
+                    <small class="text-success cart-status">
+                      <i class="fas fa-shopping-cart"></i> In cart
+                      ({{$cartStatus.quantity}})
+                    </small>
+                    {{ end }}
+                    {{ else }}
+                    <small class="cart-status"></small>
+                    {{ end }}
+                  </div>
+                  <span
+                    class="badge badge-primary badge-pill ingredient-badge ml-auto"
+                    >{{$ingredient.Quantity}} {{$ingredient.Unit}}</span
+                  >
                 </div>
               </div>
-              {{ end }}
+            </li>
+            {{ end }}
+          </ul>
+
+          <!-- Controls Row: Select/Deselect All and Add to Cart -->
+          <div
+            class="mt-2 mb-3 d-flex justify-content-between align-items-center"
+          >
+            <div>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary mr-2"
+                onclick="selectAllIngredients()"
+              >
+                Select All
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                onclick="deselectAllIngredients()"
+              >
+                Deselect All
+              </button>
             </div>
 
-            <!-- Completeness & Summary Bar -->
-            <div class="p-3 bg-light rounded mb-4">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="font-weight-bold text-secondary">Kit Completeness:</span>
-                <span class="badge badge-success font-weight-bold px-2 py-1" id="completeness-badge">
-                  100% Complete Kit
-                </span>
-              </div>
-              <div class="progress" style="height: 10px;">
-                <div
-                  class="progress-bar bg-success"
-                  id="completeness-progress"
-                  role="progressbar"
-                  style="width: 100%"
-                  aria-valuenow="100"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                ></div>
-              </div>
-              <div class="small text-muted mt-2" id="omitted-items-summary">
-                All essential supplies included.
-              </div>
+            <div>
+              <button type="submit" class="cymbal-button-primary">
+                Add Selected Ingredients to Cart
+              </button>
             </div>
-
-            <!-- 1-Click Bulk Add Button -->
-            <button
-              type="submit"
-              class="btn btn-danger btn-lg btn-block font-weight-bold py-3 shadow"
-              id="bulk-add-btn"
-            >
-              <span class="mr-2">⚡</span> Bulk-Add Complete Kit to Cart
-            </button>
           </div>
         </div>
       </div>
@@ -190,87 +235,204 @@
 </main>
 
 <script>
-  function updateSupplies() {
-    const servingsSelect = document.getElementById("servings");
-    const targetScale = parseInt(servingsSelect.value) || 1;
-    const defaultBase = {{ if eq $.recipe.RecipeId "coffee_setup_contractor" }}20{{ else }}1{{ end }};
-    const multiplier = targetScale / defaultBase;
+  // Store original recipe data
+  const originalServings = Number("{{$.recipe.DefaultServings}}");
 
-    const checkboxes = document.querySelectorAll(".supply-checkbox");
-    let totalItems = checkboxes.length;
-    let checkedItems = 0;
-    const selectedList = [];
-    const omittedList = [];
+  // Debug logging
+  console.log("Recipe detail page loaded");
+  console.log("Recipe servings initialized:", { originalServings });
+  console.log("Recipe ID:", "{{$.recipe.RecipeId}}");
+  console.log("Is suggested recipe:", "{{ if $.suggested }}true{{ else }}false{{ end }}");
 
-    checkboxes.forEach((cb, idx) => {
-      const baseQty = parseFloat(cb.getAttribute("data-base-qty")) || 1;
-      const unit = cb.getAttribute("data-unit") || "units";
-      const name = cb.getAttribute("data-name") || "";
-      const displayElem = document.getElementById(`qty-display-${idx}`);
-
-      let scaledQty = Math.max(1, Math.round(baseQty * multiplier));
-      if (multiplier < 1 && baseQty * multiplier < 1) {
-        scaledQty = 1;
+  // Log initial checkbox state
+  window.addEventListener('DOMContentLoaded', function() {
+    const checkboxes = document.querySelectorAll(".ingredient-checkbox");
+    const checkedCount = document.querySelectorAll(".ingredient-checkbox:checked").length;
+    console.log("Initial checkboxes:", checkboxes.length, "checked:", checkedCount);
+    
+    // Add debugging to detect if form gets submitted automatically
+    const form = document.getElementById('recipe-form');
+    if (form) {
+      console.log("Recipe form found, adding submit event listener for debugging");
+      
+      // Check if form has any attributes that might cause auto-submission
+      console.log("Recipe form attributes:", {
+        action: form.action,
+        method: form.method,
+        onsubmit: form.onsubmit
+      });
+      
+      // Monitor if form gets submitted automatically
+      console.log("Page loaded completely, monitoring for automatic submissions...");
+      
+      // Check URL for success parameters that might indicate auto-submission happened
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('added') === 'true') {
+        console.log("FOUND: URL has 'added=true' parameter - ingredients were already submitted!");
       }
-
-      if (displayElem) {
-        displayElem.textContent = `${scaledQty} ${unit}`;
-      }
-
-      if (cb.checked) {
-        checkedItems++;
-        selectedList.push(`${scaledQty} ${unit} ${name}`);
-      } else {
-        omittedList.push(name);
-      }
-    });
-
-    // Update hidden field for server form processing
-    document.getElementById("ingredient_list").value = selectedList.join(", ");
-
-    // Update completeness bar
-    const pct = totalItems > 0 ? Math.round((checkedItems / totalItems) * 100) : 0;
-    const progElem = document.getElementById("completeness-progress");
-    const badgeElem = document.getElementById("completeness-badge");
-    const summaryElem = document.getElementById("omitted-items-summary");
-    const btnElem = document.getElementById("bulk-add-btn");
-
-    if (progElem) progElem.style.width = `${pct}%`;
-    if (badgeElem) {
-      badgeElem.textContent = `${pct}% Complete Kit (${checkedItems}/${totalItems} items)`;
-      if (pct === 100) {
-        badgeElem.className = "badge badge-success font-weight-bold px-2 py-1";
-      } else if (pct > 0) {
-        badgeElem.className = "badge badge-warning font-weight-bold px-2 py-1";
-      } else {
-        badgeElem.className = "badge badge-danger font-weight-bold px-2 py-1";
-      }
+    } else {
+      console.error("Recipe form not found!");
     }
+  });
 
-    if (summaryElem) {
-      if (omittedList.length > 0) {
-        summaryElem.textContent = `Omitted items: ${omittedList.join(", ")} (already on hand).`;
-      } else {
-        summaryElem.textContent = "All essential supplies included for complete setup.";
-      }
-    }
-
-    if (btnElem) {
-      if (checkedItems === 0) {
-        btnElem.disabled = true;
-        btnElem.textContent = "Please select at least 1 item to add";
-      } else {
-        btnElem.disabled = false;
-        btnElem.innerHTML = `<span class="mr-2">⚡</span> Bulk-Add Sized Kit (${checkedItems} Items) to Cart`;
-      }
-    }
+  // Validate on page load
+  if (isNaN(originalServings) || originalServings <= 0) {
+    console.error(
+      "Invalid original servings value:",
+      "{{$.recipe.DefaultServings}}"
+    );
   }
 
-  // Initialize on load
-  document.addEventListener("DOMContentLoaded", function() {
-    updateSupplies();
+  function updateIngredients() {
+    const servingsSelect = document.getElementById("servings");
+    const newServings = parseInt(servingsSelect.value);
+
+    // Validate inputs
+    if (
+      isNaN(newServings) ||
+      newServings <= 0 ||
+      isNaN(originalServings) ||
+      originalServings <= 0
+    ) {
+      console.error("Invalid servings values:", {
+        newServings,
+        originalServings,
+      });
+      return;
+    }
+
+    const scaleFactor = newServings / originalServings;
+
+    // Update servings display
+    const currentServingsEl = document.getElementById("current-servings");
+    if (currentServingsEl) {
+      currentServingsEl.textContent = newServings;
+    }
+
+    // Update each ingredient
+    const ingredientItems = document.querySelectorAll("#ingredients-list li");
+    ingredientItems.forEach((item) => {
+      const quantityAttr = item.getAttribute("data-quantity");
+      const unit = item.getAttribute("data-unit");
+      const badge = item.querySelector(".ingredient-badge");
+
+      // Validate that we have the required data
+      if (!quantityAttr || !unit || !badge) {
+        console.warn("Missing ingredient data for item:", item);
+        return;
+      }
+
+      const originalQuantity = parseFloat(quantityAttr);
+      if (isNaN(originalQuantity)) {
+        console.warn("Invalid quantity for ingredient:", quantityAttr);
+        return;
+      }
+
+      let scaledQuantity = originalQuantity * scaleFactor;
+
+      // Smart rounding based on unit type
+      if (
+        unit === "pieces" ||
+        unit === "cloves" ||
+        unit === "packet" ||
+        unit === "piece"
+      ) {
+        // For countable items, round to nearest integer
+        scaledQuantity = Math.round(scaledQuantity);
+      } else {
+        // For measurable items, round to 1 decimal place
+        scaledQuantity = Math.round(scaledQuantity * 10) / 10;
+        // If it's a whole number, display without decimal
+        if (scaledQuantity === Math.floor(scaledQuantity)) {
+          scaledQuantity = Math.floor(scaledQuantity);
+        }
+      }
+
+      badge.textContent = `${scaledQuantity} ${unit}`;
+    });
+  }
+
+  function selectAllIngredients() {
+    const checkboxes = document.querySelectorAll(".ingredient-checkbox");
+    checkboxes.forEach((checkbox) => {
+      checkbox.checked = true;
+    });
+  }
+
+  function deselectAllIngredients() {
+    const checkboxes = document.querySelectorAll(".ingredient-checkbox");
+    checkboxes.forEach((checkbox) => {
+      checkbox.checked = false;
+    });
+  }
+
+  // Handle form submission to only include selected ingredients
+  document.getElementById("recipe-form").addEventListener("submit", function (e) {
+    console.log("Recipe form submission triggered");
+    console.log("Stack trace:", new Error().stack);
+    console.log("Event details:", e);
+
+    // Prevent double submission
+    if (this.dataset.submitting === 'true') {
+      console.log("Preventing double submission - form already being submitted");
+      e.preventDefault();
+      return false;
+    }
+    
+    // Mark as submitting immediately
+    this.dataset.submitting = 'true';
+    
+    // Disable the submit button to prevent double clicks
+    const submitButton = this.querySelector('button[type="submit"]');
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = 'Adding...';
+    }
+
+    // Remove any existing hidden ingredient inputs
+    const existingInputs = document.querySelectorAll(
+      'input[name="ingredient_list"]'
+    );
+    existingInputs.forEach((input) => input.remove());
+
+    // Get all checked ingredients
+    const checkedIngredients = [];
+    const checkboxes = document.querySelectorAll(
+      ".ingredient-checkbox:checked"
+    );
+
+    console.log("Found checked checkboxes:", checkboxes.length);
+
+    checkboxes.forEach((checkbox) => {
+      const listItem = checkbox.closest("li");
+      const name = listItem.dataset.name;
+      const currentBadge = listItem.querySelector(".ingredient-badge");
+      const quantityAndUnit = currentBadge.textContent.trim();
+
+      checkedIngredients.push(`${quantityAndUnit} ${name}`);
+    });
+
+    console.log("Selected ingredients:", checkedIngredients);
+
+    // Add selected ingredients as a hidden input
+    if (checkedIngredients.length > 0) {
+      const hiddenInput = document.createElement("input");
+      hiddenInput.type = "hidden";
+      hiddenInput.name = "ingredient_list";
+      hiddenInput.value = checkedIngredients.join(", ");
+      this.appendChild(hiddenInput);
+      console.log("Created hidden input with value:", hiddenInput.value);
+    } else {
+      // Prevent form submission if no ingredients selected
+      e.preventDefault();
+      this.dataset.submitting = 'false'; // Reset submission flag
+      alert("Please select at least one ingredient to add to cart.");
+      return false;
+    }
   });
 </script>
 
-{{ template "footer" . }}
-{{ end }}
+<!-- Include cart real-time updates -->
+<script src="{{ $.baseUrl }}/static/js/cart-sse.js"></script>
+
+{{ template "footer" . }} {{ end }}

@@ -14,6 +14,15 @@
  limitations under the License.
 -->
 
+<!-- 
+  RECIPE BROWSING/LIST PAGE
+  This template displays:
+  - Grid of available predefined recipes
+  - AI-generated suggested recipes section (based on cart contents)
+  - Real-time recipe suggestions that update as cart changes
+  - Navigation to individual recipe detail pages
+-->
+
 {{ define "recipe-list" }} {{ template "header" . }}
 <div {{ with $.platform_css }} class="{{.}}" {{ end }}>
   <span class="platform-flag"> {{$.platform_name}} </span>
@@ -25,131 +34,164 @@
   />
 </head>
 
-<main role="main" class="recipe-page">
-  <div class="recipe-content container py-4">
-    <!-- Hero Header -->
-    <div class="staplestack-hero mb-4 p-4 rounded text-center">
-      <div class="badge badge-danger mb-2 px-3 py-1 font-weight-bold" style="letter-spacing: 1px;">
-        STAPLESTACK AI
-      </div>
-      <h1 class="font-weight-bold mb-2">Cart-to-Complete Workplace Kits</h1>
-      <p class="lead text-muted mb-0">
-        <em>Add one item. Get the whole package, sized to you.</em>
-      </p>
-    </div>
+  <main role="main" class="recipe-page">
+    <div class="recipe-content">
+        <!-- AI Suggested Recipes Section -->
+        <section id="suggested-recipes">
+          <h2>Suggested Recipes Based on Your Cart</h2>
+          <p class="text-muted">
+            Personalized recipe suggestions that make the most of your current cart items.
+          </p>
 
-    <!-- Active Persona Notice -->
-    <div class="alert alert-info d-flex align-items-center justify-content-between flex-wrap mb-4">
-      <div>
-        <strong>Active Account Sizing:</strong>
-        {{ if $.is_contractor }}
-        <span class="badge badge-warning p-2 ml-2 font-weight-bold" style="font-size: 0.95rem;">
-          🏗️ Contractor Account (20-Person Job-Site Crew)
-        </span>
-        {{ else }}
-        <span class="badge badge-primary p-2 ml-2 font-weight-bold" style="font-size: 0.95rem;">
-          👤 Individual Account (Desk of 1 / Home Office)
-        </span>
-        {{ end }}
-      </div>
-      <small class="text-muted mt-1 mt-md-0">
-        <em>Tip: Quantities and pack sizes are sized automatically from your account type cookie (<code>shop_account_type</code>).</em>
-      </small>
-    </div>
-
-    <!-- Sized Kit Comparison Section -->
-    <section id="browse-recipes-section" class="mb-5">
-      <div class="d-flex align-items-center justify-content-between mb-3">
-        <h3 class="mb-0 font-weight-bold">Select Your Job Completion Kit</h3>
-        <span class="text-muted">Choose a pre-sized kit or customize supplies</span>
-      </div>
-
-      <div class="row">
-        {{ range $.recipes }}
-        <div class="col-lg-6 mb-4">
-          <div class="staplestack-kit-card h-100 p-4 rounded border shadow-sm {{ if and $.is_contractor (eq .RecipeId "coffee_setup_contractor") }}active-account-kit{{ else if and (not $.is_contractor) (eq .RecipeId "coffee_setup_individual") }}active-account-kit{{ end }}">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="badge {{ if eq .RecipeId "coffee_setup_contractor" }}badge-warning{{ else }}badge-primary{{ end }} px-3 py-1 font-weight-bold">
-                {{ if eq .RecipeId "coffee_setup_contractor" }}🏗️ Contractor Job-Site{{ else if eq .RecipeId "coffee_setup_individual" }}👤 Individual Desk{{ else }}🏢 Workplace Kit{{ end }}
-              </span>
-              {{ if and $.is_contractor (eq .RecipeId "coffee_setup_contractor") }}
-              <span class="badge badge-success px-2 py-1">⚡ Recommended for Your Account</span>
-              {{ else if and (not $.is_contractor) (eq .RecipeId "coffee_setup_individual") }}
-              <span class="badge badge-success px-2 py-1">⚡ Recommended for Your Account</span>
-              {{ end }}
+          <div
+            class="loading-state text-center"
+            id="suggestions-loading"
+            style="display: none"
+          >
+            <div class="spinner-border text-primary" role="status" aria-label="Loading suggested recipes">
+              <span class="sr-only">Loading...</span>
             </div>
-
-            <h4 class="font-weight-bold text-dark mt-2 mb-2">{{.Title}}</h4>
-            <p class="text-muted mb-3">{{.Description}}</p>
-
-            <div class="kit-supplies-preview mb-3 p-3 bg-light rounded">
-              <div class="font-weight-bold mb-2 text-secondary" style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">
-                Pre-Sized Supplies in this Kit:
-              </div>
-              <ul class="list-unstyled mb-0" style="font-size: 0.9rem;">
-                {{ range .Ingredients }}
-                <li class="d-flex align-items-center mb-1">
-                  <span class="text-success mr-2 font-weight-bold">✓</span>
-                  <span class="badge badge-light border mr-2 font-weight-bold">{{.Quantity}} {{.Unit}}</span>
-                  <span class="text-dark">{{.Name}}</span>
-                </li>
-                {{ end }}
-              </ul>
-            </div>
-
-            <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top">
-              <div class="text-muted" style="font-size: 0.85rem;">
-                ⏱️ {{.CookTime}} &bull; {{.DefaultServings}} Sizing
-              </div>
-              <a href="{{ $.baseUrl }}/recipe/{{.RecipeId}}" class="staples-btn-primary font-weight-bold">
-                Review & Bulk-Add &rarr;
-              </a>
-            </div>
+            <p class="text-muted mt-2">Generating personalized recipes...</p>
+            <small class="text-muted">This may take a few moments</small>
           </div>
+
+          <div
+            class="empty-cart-message text-center"
+            id="empty-cart-message"
+          >
+            <p class="mt-2">
+              Add 2 or more items to your cart to see personalized recipe
+              suggestions!
+            </p>
+          </div>
+
+          <div id="suggested-recipe-grid-container" style="display: none">
+            <div class="recipes-container" id="suggested-recipe-grid"></div>
+          </div>
+        </section>
+
+        <!-- Browse All Recipes Section -->
+        <section id="browse-recipes-section" style="margin-top: 3rem;">
+          <h2>Browse All Recipes</h2>
+          <p class="text-muted">
+            Discover delicious recipes and add ingredients directly to your cart!
+          </p>
+          <div class="recipes-container">
+            {{ range $.recipes }}
+            <div class="recipe-card" onclick="window.location.href='{{ $.baseUrl }}/recipe/{{.RecipeId}}'">
+              <div class="recipe-image-wrapper">
+                {{- if eq .RecipeId "salmon_salad" -}}
+                <img src="{{ $.baseUrl }}/static/images/preloaded-recipes/salmon_salad.jpg" alt="{{.Title}}"
+                  onerror="this.src='https://via.placeholder.com/300x200?text={{.Title}}'; console.log('Failed to load preloaded image for {{.RecipeId}}');">
+                {{- else if eq .RecipeId "beef_tacos" -}}
+                <img src="{{ $.baseUrl }}/static/images/preloaded-recipes/beef_tacos.jpg" alt="{{.Title}}"
+                  onerror="this.src='https://via.placeholder.com/300x200?text={{.Title}}'; console.log('Failed to load preloaded image for {{.RecipeId}}');">
+                {{- else if eq .RecipeId "chicken_soup" -}}
+                <img src="{{ $.baseUrl }}/static/images/preloaded-recipes/chicken_noodle_soup.jpg" alt="{{.Title}}"
+                  onerror="this.src='https://via.placeholder.com/300x200?text={{.Title}}'; console.log('Failed to load preloaded image for {{.RecipeId}}');">
+                {{- else -}}
+                <img src="https://via.placeholder.com/300x200?text={{.Title}}" alt="{{.Title}}"
+                  onerror="this.parentElement.innerHTML='<div class=&quot;recipe-image-placeholder&quot;></div>'; this.remove();">
+                {{- end -}}
+              </div>
+              <div class="recipe-info">
+                <h3>{{.Title}}</h3>
+                <p>{{.Description}}</p>
+                <div class="recipe-meta">
+                  <span class="badge badge-secondary">⏱️ {{.CookTime}}</span>
+                  <span class="badge badge-secondary">👥 {{.DefaultServings}} servings</span>
+                </div>
+              </div>
+            </div>
+            {{ end }}
+          </div>
+        </section>
         </div>
-        {{ end }}
-      </div>
-    </section>
-
-    <!-- Value Comparison Table from Requirement Doc -->
-    <section class="staplestack-comparison-table-section mb-4 p-4 rounded bg-white border">
-      <h4 class="font-weight-bold mb-3">How StapleStack Sizes Each Scenario</h4>
-      <div class="table-responsive">
-        <table class="table table-bordered mb-0">
-          <thead class="thead-light">
-            <tr>
-              <th scope="col" style="width: 25%;">Supply Item</th>
-              <th scope="col" style="width: 37.5%;" class="bg-primary text-white">Recipe 1: Individual Desk Setup (Desk of 1)</th>
-              <th scope="col" style="width: 37.5%;" class="bg-warning text-dark">Recipe 2: Contractor Job-Site Setup (20-Person Crew)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="font-weight-bold">Ground Coffee</td>
-              <td>1 x 12oz bag / week (Starbucks Pike Place)</td>
-              <td>8 x 2lb bulk bags / week (Staples Commercial Roast)</td>
-            </tr>
-            <tr>
-              <td class="font-weight-bold">Coffee Filters</td>
-              <td>1 box of 40 (#4 Cone)</td>
-              <td>1 case of 1,000 (Commercial 12-Cup Urn)</td>
-            </tr>
-            <tr>
-              <td class="font-weight-bold">Cups / Drinkware</td>
-              <td>Reusable ceramic mug on hand (or personal unit)</td>
-              <td>1 case of 300 disposable, insulated hot cups</td>
-            </tr>
-            <tr>
-              <td class="font-weight-bold">Creamer & Sugar</td>
-              <td>1 small 16oz bottle creamer + 1 sugar canister</td>
-              <td>3 dispenser boxes of 100 single-serve creamers + 3 boxes of 500 sugar packets</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </div>
 </main>
+<!-- FIXED Template for suggested recipe cards -->
+<template id="suggested-recipe-card-template">
+  <div class="recipe-card suggested">
+    <div class="recipe-image-container">
+      <!-- Image will be loaded here progressively -->
+      <div class="loading-overlay" style="display: none;">
+        <div class="spinner-border spinner-border-sm text-light" role="status"></div>
+        <span>Loading recipe image...</span>
+      </div>
+    </div>
+    <div class="recipe-info">
+      <h3 class="recipe-title-link">Recipe Title</h3>
+      <p class="recipe-description">Recipe description</p>
+      <div class="recipe-meta">
+        <span class="badge badge-secondary recipe-cook-time"></span>
+        <span class="badge badge-secondary recipe-servings"></span>
+      </div>
+    </div>
+  </div>
+</template>
+  <!-- Include cart SSE for real-time suggested recipes -->
 
-{{ template "footer" . }}
-{{ end }}
+<script
+  src="{{ $.baseUrl }}/static/js/cart-sse.js?v={{ $.currentYear }}"
+  onerror="console.error('Failed to load cart-sse.js')"
+></script>
+
+<script>
+  // Check cart status immediately using header cart count (server-rendered, accurate)
+  function setInitialSuggestedRecipesState() {
+    // Look for cart count in header elements
+    const cartElements = document.querySelectorAll('.cart-size, .cart-count, [class*="cart"]');
+    let cartCount = 0;
+    
+    // Find the element with the cart count number
+    for (const element of cartElements) {
+      const count = parseInt(element.textContent) || 0;
+      if (count > 0) {
+        cartCount = count;
+        break;
+      }
+    }
+    
+    const emptyMessage = document.getElementById('empty-cart-message');
+    const loadingState = document.getElementById('suggestions-loading');
+    
+    console.log('Initial cart count from header:', cartCount);
+    
+    if (cartCount >= 2) {
+      // Cart has enough items - show loading state
+      if (emptyMessage) emptyMessage.style.display = 'none';
+      if (loadingState) loadingState.style.display = 'block';
+      return true;
+    } else {
+      // Cart doesn't have enough items - show empty message  
+      if (emptyMessage) emptyMessage.style.display = 'block';
+      if (loadingState) loadingState.style.display = 'none';
+      return false;
+    }
+  }
+
+  // Function to initialize CartSSE with retry logic
+  function initializeCartSSE(retryCount = 0) {
+    const maxRetries = 10;
+    const retryDelay = 100; // 100ms delay between retries
+
+    if (typeof CartSSE === "undefined") {
+      if (retryCount < maxRetries) {
+        console.log(`CartSSE not ready, retrying... (${retryCount + 1}/${maxRetries})`);
+        setTimeout(() => initializeCartSSE(retryCount + 1), retryDelay);
+        return;
+      } else {
+        console.error("CartSSE failed to load after", maxRetries, "retries");
+        return;
+      }
+    }
+
+    console.log("CartSSE loaded successfully, initializing...");
+    const cartSSE = new CartSSE();
+    cartSSE.connect();
+  }
+
+  setInitialSuggestedRecipesState();
+
+</script>
+  {{ template "footer" . }} {{ end }}
+</body>

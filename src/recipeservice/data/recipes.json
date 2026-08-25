@@ -1,245 +1,173 @@
 {
     "recipes": [
         {
-            "recipe_id": "coffee_setup_individual",
-            "title": "Recipe 1: Individual Desk Coffee Setup",
-            "description": "Complete coffee station package sized for a single buyer, home office, or desk of one.",
-            "default_servings": 1,
-            "cook_time": "Sized for 1 Person / Desk",
-            "account_type": "individual",
+            "recipe_id": "salmon_salad",
+            "title": "Mediterranean Salmon Salad",
+            "description": "Fresh herb-crusted salmon over crisp mixed greens with tangy lemon vinaigrette and creamy avocado.",
+            "default_servings": 4,
+            "cook_time": "25 minutes",
             "ingredients": [
                 {
-                    "name": "Starbucks Pike Place Roast Ground Coffee, 12 oz Bag",
-                    "quantity": 1,
-                    "unit": "bag"
+                    "name": "Salmon Fillets",
+                    "quantity": 1.5,
+                    "unit": "lb"
                 },
                 {
-                    "name": "Melitta #4 Cone Coffee Filters, 40/Box",
-                    "quantity": 1,
-                    "unit": "box"
+                    "name": "Mixed Greens",
+                    "quantity": 6,
+                    "unit": "cups"
                 },
                 {
-                    "name": "Staples Classic Ceramic Reusable Mug, 14 oz",
-                    "quantity": 1,
-                    "unit": "unit"
+                    "name": "Avocado",
+                    "quantity": 2,
+                    "unit": "medium"
                 },
                 {
-                    "name": "Nestle Coffee-mate Liquid Creamer Bottle, 16 oz",
+                    "name": "Roma Tomatoes",
                     "quantity": 1,
-                    "unit": "bottle"
+                    "unit": "cup"
                 },
                 {
-                    "name": "Domino Pure Cane Sugar Canister, 20 oz",
+                    "name": "Cucumber",
                     "quantity": 1,
-                    "unit": "canister"
+                    "unit": "large"
+                },
+                {
+                    "name": "Olive Oil",
+                    "quantity": 4,
+                    "unit": "tbsp"
+                },
+                {
+                    "name": "Lemon",
+                    "quantity": 2,
+                    "unit": "medium"
+                },
+                {
+                    "name": "Fresh Dill",
+                    "quantity": 2,
+                    "unit": "tbsp"
                 }
             ],
             "instructions": [
-                "Place coffee maker on a clean, dedicated desk or counter space near a power outlet",
-                "Insert a standard #4 cone filter into the brew basket",
-                "Add 2 tablespoons of Starbucks ground coffee per cup of cold water",
-                "Brew directly into your ceramic reusable mug",
-                "Add liquid creamer and pure cane sugar to taste"
+                "Preheat oven to 400°F and line a baking sheet with parchment paper",
+                "Pat salmon fillets dry and brush with 2 tablespoons olive oil",
+                "Season salmon with salt, pepper, and fresh dill",
+                "Bake salmon for 12-15 minutes until flaky and cooked through",
+                "While salmon bakes, wash and dry mixed greens thoroughly",
+                "Dice avocado into bite-sized cubes",
+                "Halve cherry tomatoes and slice cucumber into rounds",
+                "Juice lemons into a small bowl and whisk with remaining olive oil",
+                "Let salmon cool for 5 minutes, then flake into large chunks",
+                "Arrange mixed greens on serving plates",
+                "Top with salmon, avocado, tomatoes, and cucumber",
+                "Drizzle with lemon vinaigrette and serve immediately"
             ]
         },
         {
-            "recipe_id": "coffee_setup_contractor",
-            "title": "Recipe 2: Contractor Job-Site Coffee Setup",
-            "description": "High-capacity commercial coffee package sized for a 20-person job-site crew and heavy daily consumption.",
-            "default_servings": 20,
-            "cook_time": "Sized for 20-Person Crew",
-            "account_type": "contractor",
+            "recipe_id": "beef_tacos",
+            "title": "Spicy Beef Tacos",
+            "description": "Perfectly seasoned ground beef in tortillas topped with sharp cheddar, fresh lettuce, and juicy tomatoes.",
+            "default_servings": 4,
+            "cook_time": "15 minutes",
             "ingredients": [
                 {
-                    "name": "Staples Commercial Roast Ground Coffee, 2 lb Bulk Bag",
+                    "name": "Ground Beef",
+                    "quantity": 1.0,
+                    "unit": "lb"
+                },
+                {
+                    "name": "Flour Tortillas",
                     "quantity": 8,
-                    "unit": "bags"
+                    "unit": "pieces"
                 },
                 {
-                    "name": "Commercial 12-Cup Urn Coffee Filters, 1000/Case",
+                    "name": "Cheddar Cheese",
+                    "quantity": 5,
+                    "unit": "oz"
+                },
+                {
+                    "name": "Lettuce",
+                    "quantity": 0.5,
+                    "unit": "head"
+                },
+                {
+                    "name": "Roma Tomatoes",
+                    "quantity": 1.5,
+                    "unit": "medium"
+                },
+                {
+                    "name": "Taco Seasoning",
                     "quantity": 1,
-                    "unit": "case"
-                },
-                {
-                    "name": "Dixie PerfecTouch 12 oz Insulated Paper Hot Cups, 300/Case",
-                    "quantity": 1,
-                    "unit": "case"
-                },
-                {
-                    "name": "Coffee-mate Liquid Creamer Singles (Original), 100/Box",
-                    "quantity": 3,
-                    "unit": "boxes"
-                },
-                {
-                    "name": "Domino Pure Cane Sugar Packets, 500/Box",
-                    "quantity": 3,
-                    "unit": "boxes"
-                },
-                {
-                    "name": "Staples 7.5\" Wooden Beverage Stir Sticks, 1000/Box",
-                    "quantity": 1,
-                    "unit": "box"
+                    "unit": "packet"
                 }
             ],
             "instructions": [
-                "Set up commercial 12-cup brewer on the job site trailer or break station",
-                "Line the commercial brew basket with a heavy-duty commercial urn filter",
-                "Add 1 measuring cup of commercial roast bulk ground coffee",
-                "Brew a full 12-cup carafe for continuous crew availability",
-                "Stock disposable insulated hot cups, single-serve creamers, sugar packets, and wooden stir sticks at the self-serve station"
+                "Heat a large skillet over medium-high heat",
+                "Add ground beef and cook, breaking it up with a spoon, for 5-7 minutes until browned",
+                "Drain excess fat from the pan",
+                "Add taco seasoning packet and stir well",
+                "Cook for 2-3 minutes until seasoning is well distributed",
+                "While beef cooks, warm tortillas according to package directions",
+                "Wash and chop lettuce into thin strips",
+                "Dice tomatoes into small cubes",
+                "Grate cheddar cheese if not pre-shredded",
+                "Fill each taco shell with seasoned beef",
+                "Top with lettuce, tomatoes, and cheese",
+                "Serve immediately"
             ]
         },
         {
-            "recipe_id": "cleaning_setup_individual",
-            "title": "Recipe 1: Small Office Routine Cleaning Kit",
-            "description": "Essential daily sanitization and surface maintenance package for individual offices and desk areas.",
-            "default_servings": 1,
-            "cook_time": "Sized for Small Office",
-            "account_type": "individual",
+            "recipe_id": "chicken_soup",
+            "title": "Hearty Chicken Noodle Soup",
+            "description": "Soul-warming broth with tender shredded chicken, tender vegetables, and perfectly cooked egg noodles.",
+            "default_servings": 4,
+            "cook_time": "45 minutes",
             "ingredients": [
                 {
-                    "name": "Clorox Disinfecting All-Purpose Cleaner Spray, 32 oz",
-                    "quantity": 1,
-                    "unit": "bottle"
+                    "name": "Chicken Breast",
+                    "quantity": 1.0,
+                    "unit": "lb"
                 },
                 {
-                    "name": "Glad ForceFlex Heavy-Duty 30-Gallon Trash Bags, 50/Box",
-                    "quantity": 1,
-                    "unit": "box"
+                    "name": "Egg Noodles",
+                    "quantity": 6,
+                    "unit": "oz"
                 },
                 {
-                    "name": "Scott Multifold Commercial Paper Towels, 4000 Sheets/Case",
-                    "quantity": 1,
-                    "unit": "case"
+                    "name": "Carrots",
+                    "quantity": 1.5,
+                    "unit": "large"
                 },
                 {
-                    "name": "Staples Heavy-Duty Powder-Free Nitrile Gloves, Large, 100/Box",
-                    "quantity": 1,
-                    "unit": "box"
+                    "name": "Celery",
+                    "quantity": 1.5,
+                    "unit": "stalks"
+                },
+                {
+                    "name": "Chicken Broth",
+                    "quantity": 32,
+                    "unit": "fl oz"
+                },
+                {
+                    "name": "Yellow Onion",
+                    "quantity": 0.5,
+                    "unit": "large"
                 }
             ],
             "instructions": [
-                "Keep disinfectant spray and paper towels handy for daily surface wipe-downs",
-                "Line office wastebaskets with 30-gallon Glad ForceFlex bags",
-                "Wear nitrile gloves during trash disposal and sanitizing"
-            ]
-        },
-        {
-            "recipe_id": "cleaning_setup_contractor",
-            "title": "Recipe 2: Contractor Post-Job Site Cleanup Kit",
-            "description": "Industrial-strength site cleanup package sized for construction debris, commercial floor washing, and crew turnover.",
-            "default_servings": 20,
-            "cook_time": "Sized for 20-Person Job Site",
-            "account_type": "contractor",
-            "ingredients": [
-                {
-                    "name": "Rubbermaid Commercial Looped-End Cotton String Mop Head",
-                    "quantity": 2,
-                    "unit": "units"
-                },
-                {
-                    "name": "Simple Green Industrial Multi-Surface Cleaner Concentrate, 1 Gal",
-                    "quantity": 2,
-                    "unit": "jugs"
-                },
-                {
-                    "name": "Staples Contractor Grade 55-Gallon Drum Liners, 100/Case",
-                    "quantity": 1,
-                    "unit": "case"
-                },
-                {
-                    "name": "Staples Heavy-Duty Powder-Free Nitrile Gloves, Large, 100/Box",
-                    "quantity": 2,
-                    "unit": "boxes"
-                },
-                {
-                    "name": "Scott Multifold Commercial Paper Towels, 4000 Sheets/Case",
-                    "quantity": 1,
-                    "unit": "case"
-                }
-            ],
-            "instructions": [
-                "Dilute Simple Green industrial concentrate 1:10 with water in the WaveBrake mop bucket",
-                "Attach commercial looped-end string mop and wash hard flooring",
-                "Line job-site barrels with heavy-duty 55-gallon 3-mil contractor bags for construction debris",
-                "Distribute nitrile gloves to cleanup crew"
-            ]
-        },
-        {
-            "recipe_id": "shipping_setup_individual",
-            "title": "Recipe 1: Standard Outbound Shipping Desk",
-            "description": "Convenient parcel packaging and return shipping kit for desk and small office parcel handling.",
-            "default_servings": 1,
-            "cook_time": "Sized for Daily Parcel Desk",
-            "account_type": "individual",
-            "ingredients": [
-                {
-                    "name": "Scotch Tough Grip Heavy Duty Packaging Tape, 6 Rolls",
-                    "quantity": 1,
-                    "unit": "pack"
-                },
-                {
-                    "name": "Staples 14\" x 14\" x 14\" Corrugated Shipping Boxes, 25/Bundle",
-                    "quantity": 1,
-                    "unit": "bundle"
-                },
-                {
-                    "name": "Staples 12\" x 100' Perforated Cushioning Bubble Wrap Roll",
-                    "quantity": 1,
-                    "unit": "roll"
-                },
-                {
-                    "name": "Sharpie Industrial Extra Tough Permanent Markers, Black, 4/Pack",
-                    "quantity": 1,
-                    "unit": "pack"
-                }
-            ],
-            "instructions": [
-                "Assemble corrugated box and fold bottom flaps",
-                "Seal bottom seam with Scotch heavy duty packaging tape using the tape gun",
-                "Wrap items securely with bubble cushioning roll",
-                "Seal top flaps and clearly mark shipping destination with Sharpie industrial marker"
-            ]
-        },
-        {
-            "recipe_id": "shipping_setup_contractor",
-            "title": "Recipe 2: Commercial Fulfillment & Cargo Packaging Station",
-            "description": "High-volume packaging and pallet staging kit for warehouse, distribution, and large contractor job sites.",
-            "default_servings": 20,
-            "cook_time": "Sized for High-Volume Crew",
-            "account_type": "contractor",
-            "ingredients": [
-                {
-                    "name": "Scotch Tough Grip Heavy Duty Packaging Tape, 6 Rolls",
-                    "quantity": 4,
-                    "unit": "packs"
-                },
-                {
-                    "name": "Staples 14\" x 14\" x 14\" Corrugated Shipping Boxes, 25/Bundle",
-                    "quantity": 4,
-                    "unit": "bundles"
-                },
-                {
-                    "name": "Staples 12\" x 100' Perforated Cushioning Bubble Wrap Roll",
-                    "quantity": 3,
-                    "unit": "rolls"
-                },
-                {
-                    "name": "Avery Direct Thermal 4\" x 6\" Shipping Address Labels, 500/Roll",
-                    "quantity": 2,
-                    "unit": "rolls"
-                },
-                {
-                    "name": "Sharpie Industrial Extra Tough Permanent Markers, Black, 4/Pack",
-                    "quantity": 2,
-                    "unit": "packs"
-                }
-            ],
-            "instructions": [
-                "Equip multiple packing stations with tape guns and tape refills",
-                "Stage pre-cut corrugated cartons and bubble cushioning rolls",
-                "Print thermal shipping labels using direct thermal label rolls",
-                "Label freight and cartons with Sharpie markers"
+                "Place chicken breasts in a large pot and cover with chicken broth",
+                "Bring to a boil, then reduce heat and simmer for 20-25 minutes until chicken is cooked through",
+                "Remove chicken from pot and set aside to cool, keeping the broth hot",
+                "While chicken cools, dice the onion, slice carrots into rounds, and chop celery",
+                "Shred the cooled chicken into bite-sized pieces",
+                "Add diced vegetables to the hot broth",
+                "Bring to a boil and cook for 10-15 minutes until vegetables are tender",
+                "Add egg noodles to the pot",
+                "Cook according to package directions (usually 6-8 minutes) until noodles are tender",
+                "Return shredded chicken to the pot",
+                "Stir gently to combine all ingredients",
+                "Simmer for 2-3 minutes to heat chicken through",
+                "Serve hot"
             ]
         }
     ]
