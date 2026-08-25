@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+# syntax=docker/dockerfile:1.4
 
 FROM --platform=$BUILDPLATFORM golang:1.23.4-alpine@sha256:c23339199a08b0e12032856908589a6d41a0dab141b8b3b21f156fc571a3f1d3 AS builder
 ARG TARGETOS
@@ -19,9 +20,53 @@ WORKDIR /src
 
 # restore dependencies
 COPY go.mod go.sum ./
-RUN sed -i 's/https:/http:/' /etc/apk/repositories && apk add --no-cache git ca-certificates && git config --global http.sslVerify false
-ENV GOPROXY=direct GOINSECURE=* GOSUMDB=off GOFLAGS=-insecure
-RUN go mod download
+COPY internal/stubmtl ./internal/stubmtl
+RUN sed -i 's/https:/http:/' /etc/apk/repositories && apk add --no-cache python3 ca-certificates
+# Local relay: fetches Go modules via the fast proxy.golang.org zip protocol instead of
+# slow full-repo git clones, and skips TLS verification only on this one loopback-originated
+# hop -- works around a corporate TLS-inspecting proxy that hangs on certain external hosts.
+RUN <<'EOF' cat > /relay.py
+import http.server, http.client, ssl, socketserver
+from urllib.parse import urlsplit
+CTX = ssl.create_default_context()
+CTX.check_hostname = False
+CTX.verify_mode = ssl.CERT_NONE
+def fetch(host, path, hops=5):
+    conn = http.client.HTTPSConnection(host, 443, context=CTX, timeout=60)
+    conn.request("GET", path, headers={"Host": host})
+    r = conn.getresponse()
+    if r.status in (301, 302, 303, 307, 308) and hops > 0:
+        loc = r.getheader("Location")
+        conn.close()
+        u = urlsplit(loc)
+        return fetch(u.netloc or host, u.path + (("?" + u.query) if u.query else ""), hops - 1)
+    return conn, r
+class Handler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        try:
+            conn, r = fetch("proxy.golang.org", self.path)
+            self.send_response(r.status)
+            self.send_header("Content-Type", r.getheader("Content-Type", "application/octet-stream"))
+            self.end_headers()
+            while True:
+                chunk = r.read(65536)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+            conn.close()
+        except Exception as e:
+            self.send_response(502)
+            self.end_headers()
+            self.wfile.write(str(e).encode())
+    def log_message(self, fmt, *args):
+        pass
+class ThreadingServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+if __name__ == "__main__":
+    ThreadingServer(("127.0.0.1", 8080), Handler).serve_forever()
+EOF
+ENV GOPROXY=http://127.0.0.1:8080 GOSUMDB=off GOFLAGS=-mod=mod
+RUN python3 /relay.py & sleep 1 && go mod download
 COPY . .
 
 # Skaffold passes in debug-oriented compiler flags

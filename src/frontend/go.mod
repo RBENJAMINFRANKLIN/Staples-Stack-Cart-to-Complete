@@ -64,4 +64,6 @@ replace (
 	cloud.google.com/go/auth/oauth2adapt => github.com/googleapis/google-cloud-go/auth/oauth2adapt v0.2.6
 	cloud.google.com/go/compute/metadata => github.com/googleapis/google-cloud-go/compute/metadata v0.6.0
 	cloud.google.com/go/profiler => github.com/googleapis/google-cloud-go/profiler v0.4.2
+	google.golang.org/api => github.com/googleapis/google-api-go-client v0.210.0
+	dmitri.shuralyov.com/gpu/mtl => ./internal/stubmtl
 )

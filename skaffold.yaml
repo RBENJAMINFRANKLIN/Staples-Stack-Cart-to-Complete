@@ -59,7 +59,7 @@ build:
       dockerfile: src/ingredientmatcheragent/Dockerfile
   tagPolicy:
     gitCommit: {}
-manifests:
+deploy:
   helm:
     releases:
     - name: online-shop
@@ -116,7 +116,7 @@ profiles:
 - name: loadgenerator
   patches:
   - op: replace
-    path: /manifests/helm/releases/0/setValues/loadgenerator.enabled
+    path: /deploy/helm/releases/0/setValues/loadgenerator.enabled
     value: true
 # "local" profile for minikube development - avoids Docker Hub rate limits
 - name: local

@@ -1,4 +1,4 @@
-a2a-sdk[http-server]
+a2a-sdk[http-server]==0.3.26
 google-adk  # Google Agent Development Kit for Gemini (recipes)
 google-genai  # Google GenAI SDK for image generation (replaces deprecated Vertex AI)
 grpcio
