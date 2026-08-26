@@ -12,7 +12,15 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 from typing import List, Dict, Any, Optional
-from cachetools import TTLCache
+try:
+    from cachetools import TTLCache
+except ImportError:
+    class TTLCache(dict):
+        def __init__(self, maxsize=100, ttl=300):
+            super().__init__()
+            self.maxsize = maxsize
+            self.ttl = ttl
+
 import logging
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
@@ -24,10 +32,10 @@ try:
     from google.adk.agents import Agent, LlmAgent
 
     ADK_AVAILABLE = True
-    print("✅ ADK is available for recipe generation")
+    print("[INFO] ADK is available for kit generation")
 except ImportError:
     # Fallback for development without ADK
-    print("⚠️ Warning: ADK not available, using fallback recipe generation")
+    print("[WARN] ADK not available, using curated StapleStack kit generation")
     ADK_AVAILABLE = False
 
 try:
@@ -40,12 +48,12 @@ try:
         PIL_AVAILABLE = True
     except ImportError:
         PIL_AVAILABLE = False
-        print("⚠️ PIL not available, image optimization disabled")
+        print("[WARN] PIL not available, image optimization disabled")
 
     GENAI_AVAILABLE = True
-    print("✅ Google GenAI SDK is available for image generation")
+    print("[INFO] Google GenAI SDK is available for image generation")
 except ImportError:
-    print("⚠️ Warning: Google GenAI SDK not available, image generation disabled")
+    print("[WARN] Google GenAI SDK not available, image generation disabled")
     GENAI_AVAILABLE = False
     PIL_AVAILABLE = False
 
@@ -75,7 +83,7 @@ class RecipeGenerator:
                 if api_key:
                     # Use Gemini Developer API
                     self.genai_client = genai.Client(api_key=api_key)
-                    print("✅ Using Gemini Developer API for image generation")
+                    print("[OK] Using Gemini Developer API for image generation")
                 else:
                     # Use Vertex AI (default for ADK environments)
                     location = os.getenv("GOOGLE_CLOUD_LOCATION", "us-west1")
@@ -83,13 +91,13 @@ class RecipeGenerator:
                         vertexai=True, project=project, location=location
                     )
                     print(
-                        f"✅ Using Vertex AI for image generation: Project={project}, Location={location}"
+                        f"[OK] Using Vertex AI for image generation: Project={project}, Location={location}"
                     )
                 
-                print("✅ Google GenAI client initialized for image generation")
+                print("[OK] Google GenAI client initialized for image generation")
 
             except Exception as e:
-                print(f"❌ Failed to initialize Google GenAI: {e}")
+                print(f"[ERROR] Failed to initialize Google GenAI: {e}")
                 self.genai_client = None
                 self.genai_available = False
         else:
@@ -112,113 +120,66 @@ class RecipeGenerator:
                 self.recipe_agent = Agent(
                     name="recipe_generator",
                     model="gemini-2.5-flash-lite",
-                    description="Agent that generates personalized recipes based on cart ingredients",
+                    description="Agent that generates personalized StapleStack kits to complete workplace setups",
                     instruction=(
-                        "You are a creative chef assistant. Generate recipes using the provided cart ingredients. "
-                        "Each recipe should use at least 2-3 cart ingredients and include detailed cooking instructions. "
-                        "Return the response as a JSON array of recipe objects with name, description, ingredients, "
-                        "instructions, prep_time, and cuisine fields."
+                        "You are the Staples Advantage Cart-to-Complete Assistant. When equipment or workplace supplies "
+                        "are added to the cart, recognize the business job being done (e.g., Setting up a coffee station, "
+                        "cleaning station, packaging desk) and generate complete kits tailored to buyer account types "
+                        "(Individual Desk vs Contractor Crew). "
+                        "Return the response as a JSON array of kit objects with name, description, ingredients, "
+                        "instructions, prep_time, and category fields."
                     ),
                 )
 
-                print("🍳 Recipe generation agent initialized with ADK")
-                print("🖼️ Image generation will use Google GenAI Imagen")
+                print("[KIT] StapleStack kit generation agent initialized with ADK")
+                print("[IMAGE] Image generation will use Google GenAI Imagen")
             except Exception as e:
-                print(f"❌ Failed to initialize ADK agents: {e}")
+                print(f"[ERROR] Failed to initialize ADK agents: {e}")
                 self.recipe_agent = None
                 self.adk_available = False
         else:
             self.recipe_agent = None
-            print("🔄 Using fallback recipe generation")
+            print("[FALLBACK] Using fallback recipe generation")
 
     def generate_suggested_recipes(
-        self, cart_items: List[str], session_id: str = ""
+        self, cart_items: List[str], session_id: str = "", account_type: str = "individual"
     ) -> List[Dict[str, Any]]:
         """
-        Generates personalized recipe suggestions.
-        Returns recipe text immediately and generates images in the background.
+        Generates personalized StapleStack kit suggestions.
+        Recognizes the job from 1+ items and sizes according to account_type.
         """
-        if not cart_items or len(cart_items) < 2:
-            print(
-                f"📝 Cart has insufficient items ({len(cart_items)}), using fallback recipes"
-            )
-            return self._get_fallback_recipes(cart_items)
+        if not cart_items:
+            print("[INFO] Empty cart, providing default breakroom and facility kits")
+            return self._get_fallback_recipes(cart_items, account_type=account_type)
 
-        # Create cache key from cart contents
-        cache_key = self._generate_cache_key(cart_items, session_id)
+        # Create cache key from cart contents and account_type
+        cache_key = self._generate_cache_key(cart_items, f"{session_id}:{account_type}")
 
         # Check cache first
         if cache_key in self.cache:
-            print(f"🎯 Returning cached recipes for cart: {cart_items[:3]}...")
+            print(f"[TARGET] Returning cached StapleStack kits for cart: {cart_items[:3]}...")
             recipes = self.cache[cache_key]
-            # Even with a cache hit, start background image generation for any missing images
-            thread = threading.Thread(target=self.generate_images_for_recipes, args=(recipes, session_id))
-            thread.start()
             return recipes
 
         # If not in cache, generate new recipes
-        print(f"Cache miss for {cache_key}. Generating new recipes...")
+        print(f"Cache miss for {cache_key}. Generating StapleStack kits for account: {account_type}...")
         try:
-            # Generate recipes with ADK agent
+            # Check if ADK agent can generate
             if self.adk_available and self.recipe_agent:
-                print(f"🚀 Generating recipes with ADK for cart: {cart_items[:3]}...")
+                print(f"[START] Generating StapleStack kits with ADK for cart: {cart_items[:3]}...")
                 import asyncio
-
-                recipes = asyncio.run(self._generate_with_adk(cart_items))
+                recipes = asyncio.run(self._generate_with_adk(cart_items, account_type=account_type))
             else:
-                print(f"⚡ Generating fallback recipes for cart: {cart_items[:3]}...")
-                recipes = self._get_fallback_recipes(cart_items)
+                print(f"[FAST] Generating curated StapleStack kits for cart: {cart_items[:3]}...")
+                recipes = self._get_fallback_recipes(cart_items, account_type=account_type)
 
             # Add generated recipes to cache
             self.cache[cache_key] = recipes
-            print(f"✅ Generated and cached {len(recipes)} new recipes.")
-
-            # Start background task to generate images for the new recipes
-            thread = threading.Thread(target=self.generate_images_for_recipes, args=(recipes, cart_items, session_id))
-            thread.start()
-
+            print(f"[OK] Generated and cached {len(recipes)} StapleStack kits.")
             return recipes
         except Exception as e:
-            print(f"Error generating suggested recipes: {e}")
-            return self._get_fallback_recipes(cart_items)
-            try:
-                # Use threading to avoid blocking and add timeout
-                import asyncio
-
-                recipes_with_images = asyncio.run(
-                    asyncio.wait_for(
-                        asyncio.to_thread(self.add_images_to_recipes, recipes),
-                        timeout=20.0,  # Max 20 seconds for image generation
-                    )
-                )
-            except asyncio.TimeoutError:
-                print(
-                    "⏰ Image generation timed out, returning recipes without images for fast response"
-                )
-                # Return recipes with empty images for very fast response
-                for recipe in recipes:
-                    recipe["image_data"] = ""
-                    recipe["image_url"] = ""
-                recipes_with_images = recipes
-            except Exception as img_error:
-                print(
-                    f"⚠️ Image generation failed: {img_error}, using recipes without images"
-                )
-                for recipe in recipes:
-                    recipe["image_data"] = ""
-                    recipe["image_url"] = ""
-                recipes_with_images = recipes
-
-            # Cache the results (including images)
-            self.cache[cache_key] = recipes_with_images
-            print(f"✅ Generated {len(recipes_with_images)} recipes successfully")
-
-            return recipes_with_images
-
-        except Exception as e:
-            print(f"❌ Error generating recipes: {e}")
-            print(f"🔄 Falling back to static recipes")
-            return self._get_fallback_recipes(cart_items)
+            print(f"Error generating suggested kits: {e}")
+            return self._get_fallback_recipes(cart_items, account_type=account_type)
 
     def _generate_cache_key(self, cart_items: List[str], session_id: str) -> str:
         """Generate a cache key from cart contents and session"""
@@ -244,14 +205,14 @@ class RecipeGenerator:
             )
 
         except asyncio.TimeoutError:
-            print(f"⏰ Recipe generation timed out after 15 seconds")
-            print(f"🔄 Falling back to static recipes for faster response")
+            print(f"[TIMEOUT] Recipe generation timed out after 15 seconds")
+            print(f"[FALLBACK] Falling back to static recipes for faster response")
             return self._get_fallback_recipes(cart_items)
         except Exception as e:
-            print(f"❌ Error with ADK agent: {e}")
+            print(f"[ERROR] Error with ADK agent: {e}")
             import traceback
 
-            print(f"❌ Traceback: {traceback.format_exc()}")
+            print(f"[ERROR] Traceback: {traceback.format_exc()}")
             raise
 
     async def _run_adk_agent(
@@ -263,7 +224,7 @@ class RecipeGenerator:
         from google.adk.sessions import InMemorySessionService
         from google.genai import types
 
-        print(f"🚀 Starting ADK agent with proper Runner pattern...")
+        print(f"[START] Starting ADK agent with proper Runner pattern...")
 
         # Create session service and session
         session_service = InMemorySessionService()
@@ -283,7 +244,7 @@ class RecipeGenerator:
         # Create content object for the message
         content = types.Content(role="user", parts=[types.Part(text=prompt)])
 
-        print(f"🔍 Running agent with prompt length: {len(prompt)}")
+        print(f"[SEARCH] Running agent with prompt length: {len(prompt)}")
 
         # Run the agent and collect events
         events = runner.run(
@@ -293,22 +254,22 @@ class RecipeGenerator:
         # Extract final response from events
         final_response_text = None
         for event in events:
-            print(f"🔍 Event type: {type(event)}")
+            print(f"[SEARCH] Event type: {type(event)}")
             if hasattr(event, "is_final_response") and event.is_final_response():
                 if hasattr(event, "content") and event.content:
                     if hasattr(event.content, "parts") and event.content.parts:
                         final_response_text = event.content.parts[0].text.strip()
                         print(
-                            f"🔍 Extracted final response: {final_response_text[:200]}..."
+                            f"[SEARCH] Extracted final response: {final_response_text[:200]}..."
                         )
                         break
 
         if not final_response_text:
             raise Exception("No final response received from ADK agent")
 
-        print(f"🤖 ADK Response text: {final_response_text[:300]}...")
-        print(f"🔍 Full response length: {len(final_response_text)}")
-        print(f"🔍 Response starts with: '{final_response_text[:50]}'")
+        print(f"[AGENT] ADK Response text: {final_response_text[:300]}...")
+        print(f"[SEARCH] Full response length: {len(final_response_text)}")
+        print(f"[SEARCH] Response starts with: '{final_response_text[:50]}'")
 
         # Clean up response - remove markdown code blocks if present
         cleaned_response = final_response_text.strip()
@@ -321,14 +282,14 @@ class RecipeGenerator:
         cleaned_response = cleaned_response.strip()
 
         if cleaned_response != final_response_text:
-            print(f"🧹 Cleaned response: {cleaned_response[:100]}...")
+            print(f"[CLEAN] Cleaned response: {cleaned_response[:100]}...")
 
         # Parse JSON response
         try:
             recipes_data = json.loads(cleaned_response)
         except json.JSONDecodeError as e:
-            print(f"❌ JSON parse error: {e}")
-            print(f"❌ Failed to parse response: '{cleaned_response}'")
+            print(f"[ERROR] JSON parse error: {e}")
+            print(f"[ERROR] Failed to parse response: '{cleaned_response}'")
             raise Exception(f"Invalid JSON response from ADK agent: {e}")
 
         # Validate and format recipes
@@ -407,7 +368,7 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
                 # Note: cuisine, difficulty not in protobuf Recipe message
             }
         except Exception as e:
-            print(f"❌ Error formatting recipe {index}: {e}")
+            print(f"[ERROR] Error formatting recipe {index}: {e}")
             return None
 
     def _format_ingredients(
@@ -588,84 +549,41 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
 
         return formatted
 
-    def _get_fallback_recipes(self, cart_items: List[str]) -> List[Dict[str, Any]]:
-        """Return fallback recipes when ADK is unavailable"""
-        print(f"🔄 Using fallback recipes for cart: {cart_items}")
+    def _get_fallback_recipes(
+        self, cart_items: List[str], account_type: str = "individual"
+    ) -> List[Dict[str, Any]]:
+        """Return curated StapleStack kits matching the cart equipment and account persona"""
+        print(f"[FALLBACK] Fetching StapleStack kits for cart: {cart_items} (Account: {account_type})")
+        from recipe_store import RecipeStore
+        store = RecipeStore()
+        
+        cart_text = " ".join(cart_items).lower()
+        
+        # Determine category based on cart items
+        if any(w in cart_text for w in ["mop", "clean", "clorox", "trash", "towel", "glove", "bucket"]):
+            target_prefix = "cleaning_setup"
+        elif any(w in cart_text for w in ["tape", "box", "bubble", "shipping", "label", "marker"]):
+            target_prefix = "shipping_setup"
+        else:
+            # Default to Coffee Station (the primary hackathon demo)
+            target_prefix = "coffee_setup"
 
-        # More detailed fallback recipes that use multiple cart ingredients
-        main_ingredients = cart_items[:4] if len(cart_items) >= 4 else cart_items
+        # Find matching recipes from store
+        matching = []
+        for r in store.recipes:
+            if r.get("recipe_id", "").startswith(target_prefix):
+                matching.append(r)
 
-        fallback_recipes = [
-            {
-                "recipe_id": "fallback_skillet_medley",
-                "title": f"One-Skillet {' & '.join(main_ingredients[:2])} Medley",
-                "description": "A hearty one-pan dish that brings together your cart ingredients with simple seasonings for a satisfying meal.",
-                "default_servings": 4,
-                "cook_time": "25 minutes",
-                "image_data": "",  # No images for fallback recipes
-                "image_url": "",  # No images for fallback recipes
-                "ingredients": [
-                    {"name": item.title(), "quantity": 1.0, "unit": "piece"}
-                    for item in main_ingredients
-                ],
-                "instructions": [
-                    f"Prepare all ingredients: wash and chop {main_ingredients[0] if main_ingredients else 'vegetables'} into bite-sized pieces",
-                    "Heat a large skillet or pan over medium-high heat with a splash of oil",
-                    f"Add {main_ingredients[0] if main_ingredients else 'main ingredient'} to the pan and cook for 3-4 minutes until starting to soften",
-                    f"Add {', '.join(main_ingredients[1:3]) if len(main_ingredients) > 1 else 'remaining ingredients'} and stir to combine",
-                    "Season generously with salt and pepper, then reduce heat to medium",
-                    "Cover and cook for 8-10 minutes, stirring occasionally, until all ingredients are tender",
-                    "Taste and adjust seasoning, then serve hot as a complete meal",
-                ],
-            },
-            {
-                "recipe_id": "fallback_fresh_combination",
-                "title": f"Fresh {main_ingredients[0] if main_ingredients else 'Ingredient'} Combination",
-                "description": "A light and flavorful dish that showcases your ingredients with minimal cooking for maximum freshness.",
-                "default_servings": 3,
-                "cook_time": "15 minutes",
-                "image_data": "",  # No images for fallback recipes
-                "image_url": "",  # No images for fallback recipes
-                "ingredients": [
-                    {"name": item.title(), "quantity": 1.0, "unit": "piece"}
-                    for item in main_ingredients[:3]
-                ],
-                "instructions": [
-                    f"Clean and prepare {main_ingredients[0] if main_ingredients else 'ingredients'} by removing any unwanted parts and cutting into uniform pieces",
-                    f"If using {main_ingredients[1] if len(main_ingredients) > 1 else 'second ingredient'}, prepare it by chopping or slicing as appropriate",
-                    "Arrange prepared ingredients in a large mixing bowl or serving dish",
-                    "Lightly season with salt and pepper to enhance natural flavors",
-                    "Gently toss or combine all ingredients, allowing flavors to meld",
-                    "Let stand for 5 minutes to allow ingredients to release their natural juices",
-                    "Serve immediately as a fresh, healthy dish that highlights each ingredient's unique qualities",
-                ],
-            },
-            {
-                "recipe_id": "fallback_roasted_blend",
-                "title": f"Roasted {' & '.join(main_ingredients[:2]) if len(main_ingredients) >= 2 else 'Garden'} Blend",
-                "description": "Oven-roasted ingredients that develop deep, caramelized flavors through high-heat cooking.",
-                "default_servings": 4,
-                "cook_time": "30 minutes",
-                "image_data": "",  # No images for fallback recipes
-                "image_url": "",  # No images for fallback recipes
-                "ingredients": [
-                    {"name": item.title(), "quantity": 1.0, "unit": "piece"}
-                    for item in main_ingredients
-                ],
-                "instructions": [
-                    "Preheat your oven to 425°F (220°C) and line a large baking sheet with parchment paper",
-                    f"Cut {', '.join(main_ingredients[:2]) if len(main_ingredients) >= 2 else 'all ingredients'} into similar-sized pieces for even cooking",
-                    "Spread prepared ingredients in a single layer on the prepared baking sheet",
-                    "Drizzle lightly with oil and season generously with salt and pepper",
-                    "Toss everything together to ensure even coating of oil and seasonings",
-                    "Roast in preheated oven for 20-25 minutes, stirring once halfway through",
-                    "Continue cooking until ingredients are golden brown and tender when pierced with a fork",
-                    "Remove from oven and let cool for 2-3 minutes before serving hot",
-                ],
-            },
-        ]
+        # Fallback to all recipes if none matched
+        if not matching:
+            matching = store.recipes.copy()
 
-        return fallback_recipes[:3]  # Return up to 3 fallback recipes
+        # Sort so the active account_type's recipe is first
+        matching.sort(
+            key=lambda r: 0 if r.get("account_type", "").lower() == account_type.lower() else 1
+        )
+
+        return matching
 
     def optimize_image_for_web(
         self, image_path: str, max_size: tuple = (384, 384), quality: int = 75
@@ -676,7 +594,7 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
         """
         try:
             if not PIL_AVAILABLE:
-                print("⚠️ PIL not available, returning original image")
+                print("[WARN] PIL not available, returning original image")
                 return image_path
 
             # Open and optimize image
@@ -689,7 +607,7 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
                 # 384x384 is sufficient for recipe thumbnails and saves significant memory
                 if img.size[0] > max_size[0] or img.size[1] > max_size[1]:
                     img.thumbnail(max_size, PILImage.Resampling.LANCZOS)
-                    print(f"🔽 Resized image from original to {img.size}")
+                    print(f"[RESIZE] Resized image from original to {img.size}")
 
                 # Create optimized filename
                 path_obj = Path(image_path)
@@ -707,13 +625,13 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
                 compression_ratio = (1 - optimized_size / original_size) * 100
 
                 print(
-                    f"📦 Memory-optimized image: {original_size:,} → {optimized_size:,} bytes ({compression_ratio:.1f}% smaller)"
+                    f"[KIT] Memory-optimized image: {original_size:,} → {optimized_size:,} bytes ({compression_ratio:.1f}% smaller)"
                 )
 
                 return str(optimized_path)
 
         except Exception as e:
-            print(f"❌ Error optimizing image {image_path}: {e}")
+            print(f"[ERROR] Error optimizing image {image_path}: {e}")
             return image_path  # Return original if optimization fails
 
     def clean_filename(self, name: str) -> str:
@@ -746,7 +664,7 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
         Returns image file path or None if generation fails
         """
         if not self.genai_available or not self.genai_client:
-            print("🖼️ Google GenAI not available for image generation")
+            print("[IMAGE] Google GenAI not available for image generation")
             return None
 
         # Create cache key for the image
@@ -756,7 +674,7 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
 
         # Check cache first
         if image_cache_key in self.image_cache:
-            print(f"🎯 Returning cached image for recipe: {recipe_name}")
+            print(f"[TARGET] Returning cached image for recipe: {recipe_name}")
             return self.image_cache[image_cache_key]
 
         try:
@@ -769,8 +687,8 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
 
             image_prompt = f"""Professional food photography: A beautiful {recipe_name} featuring {ingredient_list}. {recipe_description}. High quality, appetizing, well-lit, restaurant quality plating. The image should look like it could be featured in a cookbook or food magazine. No text or labels in the image. Focus on making the food look delicious and properly plated."""
 
-            print(f"🖼️ Generating image for: {recipe_name}")
-            print(f"📝 Using prompt: {image_prompt[:200]}...")
+            print(f"[IMAGE] Generating image for: {recipe_name}")
+            print(f"[INFO] Using prompt: {image_prompt[:200]}...")
 
             # Generate image using Google GenAI Imagen
             response = self.genai_client.models.generate_images(
@@ -801,7 +719,7 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
             # Verify file was created
             if output_file.exists():
                 file_size = output_file.stat().st_size
-                print(f"✅ Image saved: {output_file.name} ({file_size:,} bytes)")
+                print(f"[OK] Image saved: {output_file.name} ({file_size:,} bytes)")
 
                 # Optimize image for web delivery
                 optimized_path = self.optimize_image_for_web(str(output_file))
@@ -810,12 +728,12 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
                 self.image_cache[image_cache_key] = optimized_path
                 return optimized_path
             else:
-                print(f"❌ Failed to save image to {output_file}")
+                print(f"[ERROR] Failed to save image to {output_file}")
                 return None
 
         except Exception as e:
-            print(f"❌ Error generating image for {recipe_name}: {e}")
-            print(f"❌ Traceback: {traceback.format_exc()}")
+            print(f"[ERROR] Error generating image for {recipe_name}: {e}")
+            print(f"[ERROR] Traceback: {traceback.format_exc()}")
             return None
 
     def generate_recipe_image_with_description(
@@ -826,7 +744,7 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
         Returns image file path or None if generation fails
         """
         if not self.genai_available or not self.genai_client:
-            print("🖼️ Google GenAI not available for image generation")
+            print("[IMAGE] Google GenAI not available for image generation")
             return None
 
         # Create cache key for the image
@@ -836,18 +754,18 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
 
         # Check cache first
         if image_cache_key in self.image_cache:
-            print(f"🎯 Returning cached image for recipe: {recipe_name}")
+            print(f"[TARGET] Returning cached image for recipe: {recipe_name}")
             return self.image_cache[image_cache_key]
 
         try:
             # Extract prompt from description
             prompt = self.extract_prompt_from_description(image_data)
             if not prompt:
-                print(f"❌ Could not extract prompt from image data for: {recipe_name}")
+                print(f"[ERROR] Could not extract prompt from image data for: {recipe_name}")
                 return None
 
-            print(f"🖼️ Generating image for: {recipe_name}")
-            print(f"📝 Using extracted prompt: {prompt[:200]}...")
+            print(f"[IMAGE] Generating image for: {recipe_name}")
+            print(f"[INFO] Using extracted prompt: {prompt[:200]}...")
 
             # Generate image using Google GenAI Imagen
             response = self.genai_client.models.generate_images(
@@ -878,7 +796,7 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
             # Verify file was created
             if output_file.exists():
                 file_size = output_file.stat().st_size
-                print(f"✅ Image saved: {output_file.name} ({file_size:,} bytes)")
+                print(f"[OK] Image saved: {output_file.name} ({file_size:,} bytes)")
 
                 # Optimize image for web delivery
                 optimized_path = self.optimize_image_for_web(str(output_file))
@@ -887,12 +805,12 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
                 self.image_cache[image_cache_key] = optimized_path
                 return optimized_path
             else:
-                print(f"❌ Failed to save image to {output_file}")
+                print(f"[ERROR] Failed to save image to {output_file}")
                 return None
 
         except Exception as e:
-            print(f"❌ Error generating image for {recipe_name}: {e}")
-            print(f"❌ Traceback: {traceback.format_exc()}")
+            print(f"[ERROR] Error generating image for {recipe_name}: {e}")
+            print(f"[ERROR] Traceback: {traceback.format_exc()}")
             return None
 
     def add_images_to_recipes(
@@ -903,13 +821,13 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
         Returns recipes with image_data field added
         """
         if not self.genai_available or not self.genai_client:
-            print("🖼️ Google GenAI not available, returning recipes without images")
+            print("[IMAGE] Google GenAI not available, returning recipes without images")
             for recipe in recipes:
                 recipe["image_data"] = None
             return recipes
 
         # Phase 1: Use parallel processing for faster image generation
-        print(f"🚀 Starting parallel image generation for {len(recipes)} recipes...")
+        print(f"[START] Starting parallel image generation for {len(recipes)} recipes...")
         import asyncio
 
         # Run parallel image generation
@@ -917,13 +835,13 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
 
         successful_images = len([r for r in enhanced_recipes if r.get("image_data")])
         print(
-            f"✅ Successfully generated {successful_images} images using parallel processing"
+            f"[OK] Successfully generated {successful_images} images using parallel processing"
         )
 
         # Images are served via base64 encoding in gRPC responses
         if successful_images > 0:
             print(
-                f"🚀 Generated {successful_images} images, serving via base64 encoding"
+                f"[START] Generated {successful_images} images, serving via base64 encoding"
             )
 
         return enhanced_recipes
@@ -935,7 +853,7 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
         Parallel version of add_images_to_recipes using asyncio.gather()
         Phase 1: Speed improvement from 18s → 6s by generating all images concurrently
         """
-        print(f"⚡ Phase 1: Parallel processing {len(recipes)} images concurrently...")
+        print(f"[FAST] Phase 1: Parallel processing {len(recipes)} images concurrently...")
 
         # Create tasks for parallel image generation
         tasks = []
@@ -952,7 +870,7 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
         valid_recipes = []
         for i, result in enumerate(enhanced_recipes):
             if isinstance(result, Exception):
-                print(f"❌ Error generating image for recipe {i}: {result}")
+                print(f"[ERROR] Error generating image for recipe {i}: {result}")
                 # Create a fallback recipe
                 recipe_copy = recipes[i].copy()
                 recipe_copy["image_data"] = None
@@ -963,7 +881,7 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
 
         total_time = end_time - start_time
         print(
-            f"⚡ Parallel image generation completed in {total_time:.2f}s (vs ~18s sequential)"
+            f"[FAST] Parallel image generation completed in {total_time:.2f}s (vs ~18s sequential)"
         )
 
         return valid_recipes
@@ -1028,19 +946,19 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
 
                 # Always keep base64 for gRPC responses
                 recipe_copy["image_data"] = image_file_path
-                print(f"✅ [{recipe_index}] Added image to recipe: {recipe_title}")
+                print(f"[OK] [{recipe_index}] Added image to recipe: {recipe_title}")
             else:
                 recipe_copy["image_data"] = None
                 recipe_copy["image_url"] = ""
                 print(
-                    f"❌ [{recipe_index}] Failed to generate image for: {recipe_title}"
+                    f"[ERROR] [{recipe_index}] Failed to generate image for: {recipe_title}"
                 )
 
         except Exception as e:
             print(
-                f"❌ [{recipe_index}] Error adding image to recipe {recipe_title}: {e}"
+                f"[ERROR] [{recipe_index}] Error adding image to recipe {recipe_title}: {e}"
             )
-            print(f"❌ Traceback: {traceback.format_exc()}")
+            print(f"[ERROR] Traceback: {traceback.format_exc()}")
             recipe_copy["image_data"] = None
             recipe_copy["image_url"] = ""
 
@@ -1071,11 +989,11 @@ Focus on restaurant-quality dishes maximizing cart ingredients.
             # Update the cache with the enhanced recipes that now have images
             if enhanced_recipes:
                 self.cache[cache_key] = enhanced_recipes
-                print(f"🔄 Updated cache with {len(enhanced_recipes)} recipes containing images for key {cache_key}")
+                print(f"[FALLBACK] Updated cache with {len(enhanced_recipes)} recipes containing images for key {cache_key}")
                 
                 # Debug: Check if recipes actually have images
                 images_found = sum(1 for recipe in enhanced_recipes if recipe.get("image_data"))
-                print(f"🖼️ Cache update: {images_found}/{len(enhanced_recipes)} recipes have image data")
+                print(f"[IMAGE] Cache update: {images_found}/{len(enhanced_recipes)} recipes have image data")
                 
         finally:
             loop.close()
